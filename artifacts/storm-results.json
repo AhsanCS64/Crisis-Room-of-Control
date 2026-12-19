@@ -1,0 +1,4512 @@
+{
+  "validation_candidates": [
+    {
+      "trials": [
+        4
+      ],
+      "validation": {
+        "score": 0.7758992617607515,
+        "threshold": 0.115,
+        "balanced_accuracy": 0.7579787234042553,
+        "recall": 0.7659574468085106,
+        "specificity": 0.75,
+        "hurricane_recall": 0.8133971291866029,
+        "hurricane_specificity": 0.896551724137931
+      }
+    },
+    {
+      "trials": [
+        4,
+        3,
+        1
+      ],
+      "validation": {
+        "score": 0.7717598688103117,
+        "threshold": 0.195,
+        "balanced_accuracy": 0.7115991763898422,
+        "recall": 0.8425531914893617,
+        "specificity": 0.5806451612903225,
+        "hurricane_recall": 0.8421052631578947,
+        "hurricane_specificity": 0.9310344827586207
+      }
+    },
+    {
+      "trials": [
+        4,
+        3,
+        1,
+        0,
+        5,
+        2
+      ],
+      "validation": {
+        "score": 0.7601968519094988,
+        "threshold": 0.29000000000000004,
+        "balanced_accuracy": 0.7066746739876458,
+        "recall": 0.8085106382978723,
+        "specificity": 0.6048387096774194,
+        "hurricane_recall": 0.8229665071770335,
+        "hurricane_specificity": 0.9655172413793104
+      }
+    }
+  ],
+  "selected": {
+    "trials": [
+      4
+    ],
+    "validation": {
+      "score": 0.7758992617607515,
+      "threshold": 0.115,
+      "balanced_accuracy": 0.7579787234042553,
+      "recall": 0.7659574468085106,
+      "specificity": 0.75,
+      "hurricane_recall": 0.8133971291866029,
+      "hurricane_specificity": 0.896551724137931
+    }
+  },
+  "baseline": {
+    "tiles": 545,
+    "correct": 393,
+    "accuracy": 0.7211009174311926,
+    "damaged": 337,
+    "missed": 40,
+    "miss_rate": 0.11869436201780416,
+    "recall": 0.8813056379821959,
+    "false_alarms": 112,
+    "precision": 0.726161369193154,
+    "specificity": 0.46153846153846156
+  },
+  "test": {
+    "tiles": 545,
+    "correct": 428,
+    "accuracy": 0.7853211009174312,
+    "damaged": 337,
+    "missed": 36,
+    "miss_rate": 0.10682492581602374,
+    "recall": 0.8931750741839762,
+    "false_alarms": 81,
+    "precision": 0.7879581151832461,
+    "specificity": 0.6105769230769231
+  },
+  "events": {
+    "hurricane-florence": {
+      "previous": {
+        "tiles": 319,
+        "correct": 210,
+        "accuracy": 0.658307210031348,
+        "damaged": 174,
+        "missed": 39,
+        "miss_rate": 0.22413793103448276,
+        "recall": 0.7758620689655172,
+        "false_alarms": 70,
+        "precision": 0.6585365853658537,
+        "specificity": 0.5172413793103449
+      },
+      "current": {
+        "tiles": 319,
+        "correct": 237,
+        "accuracy": 0.7429467084639498,
+        "damaged": 174,
+        "missed": 33,
+        "miss_rate": 0.1896551724137931,
+        "recall": 0.8103448275862069,
+        "false_alarms": 49,
+        "precision": 0.7421052631578947,
+        "specificity": 0.6620689655172414
+      }
+    },
+    "santa-rosa-wildfire": {
+      "previous": {
+        "tiles": 226,
+        "correct": 183,
+        "accuracy": 0.8097345132743363,
+        "damaged": 163,
+        "missed": 1,
+        "miss_rate": 0.006134969325153374,
+        "recall": 0.9938650306748467,
+        "false_alarms": 42,
+        "precision": 0.7941176470588235,
+        "specificity": 0.3333333333333333
+      },
+      "current": {
+        "tiles": 226,
+        "correct": 191,
+        "accuracy": 0.8451327433628318,
+        "damaged": 163,
+        "missed": 3,
+        "miss_rate": 0.018404907975460124,
+        "recall": 0.9815950920245399,
+        "false_alarms": 32,
+        "precision": 0.8333333333333334,
+        "specificity": 0.49206349206349204
+      }
+    }
+  },
+  "sparse_hurricane": {
+    "total": 69,
+    "old_missed": 24,
+    "new_missed": 28
+  },
+  "predictions": [
+    {
+      "tile": "hurricane-florence_00000000",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04760081321001053,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000001",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.18029901385307312,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000002",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9809703230857849,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000003",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3153493106365204,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000008",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9320318102836609,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000012",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.7281849384307861,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000015",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.6017983555793762,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000016",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8187368512153625,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000018",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9950113296508789,
+      "previous_prediction": 1,
+      "damaged_buildings": 47
+    },
+    {
+      "tile": "hurricane-florence_00000020",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.20404106378555298,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000022",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8207330107688904,
+      "previous_prediction": 0,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000023",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03288836404681206,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000024",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.11617989093065262,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000026",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.33104315400123596,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000027",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.01897803694009781,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000028",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.11130960285663605,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000030",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06875471770763397,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000031",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.056472212076187134,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000032",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.13007348775863647,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000036",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04432099312543869,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000037",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0537913553416729,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000042",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.07209654897451401,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000043",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.05613493546843529,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000044",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.043829407542943954,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000045",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.22601573169231415,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000048",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9888724684715271,
+      "previous_prediction": 1,
+      "damaged_buildings": 18
+    },
+    {
+      "tile": "hurricane-florence_00000049",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9528965950012207,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000051",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.994885265827179,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "hurricane-florence_00000053",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.10113541036844254,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000054",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02880709059536457,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000055",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9601624608039856,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000057",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02820648066699505,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000058",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.022766394540667534,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000059",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02753947488963604,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000060",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.26324015855789185,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000061",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.031632471829652786,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000062",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.3739091455936432,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000063",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05524903163313866,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000064",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.18983379006385803,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000065",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8979276418685913,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000066",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.42714279890060425,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000067",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06529869884252548,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000069",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.22216704487800598,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000070",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9934293627738953,
+      "previous_prediction": 1,
+      "damaged_buildings": 14
+    },
+    {
+      "tile": "hurricane-florence_00000072",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9841317534446716,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000073",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04457113891839981,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000075",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.11087865382432938,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000078",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.09311124682426453,
+      "previous_prediction": 0,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000079",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.09154608845710754,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000080",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9941080808639526,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000083",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9615638256072998,
+      "previous_prediction": 0,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000084",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04543369263410568,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000085",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04197242856025696,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000086",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.4983520209789276,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000088",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.026455774903297424,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000091",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06052360311150551,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000093",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.013227071613073349,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000094",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03320464491844177,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000096",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03660266101360321,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000099",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02716492861509323,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000100",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.836560070514679,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000101",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.2692055106163025,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000102",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9688119292259216,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "hurricane-florence_00000103",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0333932563662529,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000104",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.03839552402496338,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000106",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.937764048576355,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "hurricane-florence_00000110",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05504760146141052,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000111",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9647611379623413,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000114",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9932211637496948,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "hurricane-florence_00000115",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02581576071679592,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000118",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.25839322805404663,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000120",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9939945340156555,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "hurricane-florence_00000122",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.02854570560157299,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000123",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9922731518745422,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000126",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7951482534408569,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000132",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.975138783454895,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000136",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8218259811401367,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000138",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.008574716746807098,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000139",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6429650783538818,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000140",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6914539337158203,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000142",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.07236308604478836,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000144",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.38645467162132263,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000146",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9895374774932861,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000147",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9907722473144531,
+      "previous_prediction": 0,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000148",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9892042279243469,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000149",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9946150183677673,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "hurricane-florence_00000151",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9937233328819275,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000153",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9825547337532043,
+      "previous_prediction": 1,
+      "damaged_buildings": 16
+    },
+    {
+      "tile": "hurricane-florence_00000156",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.18035314977169037,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000158",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8280368447303772,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000159",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.00887308269739151,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000163",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.01447801012545824,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000164",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06417042762041092,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000165",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.1046401858329773,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000166",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9872466325759888,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000168",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.008046386763453484,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000174",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.009265023283660412,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000178",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9909651279449463,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "hurricane-florence_00000180",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6060031056404114,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000181",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919860363006592,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "hurricane-florence_00000183",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9823018312454224,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000185",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.050011180341243744,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000188",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9924836754798889,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "hurricane-florence_00000189",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9871684312820435,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000190",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.11598418653011322,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000191",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.047441959381103516,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000192",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9645391702651978,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000193",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.3986600637435913,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000194",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.010697204619646072,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000195",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.894942581653595,
+      "previous_prediction": 0,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000199",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.038133472204208374,
+      "previous_prediction": 0,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000203",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.2387571930885315,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000210",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5611159801483154,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000212",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.034010741859674454,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000216",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9890077114105225,
+      "previous_prediction": 1,
+      "damaged_buildings": 21
+    },
+    {
+      "tile": "hurricane-florence_00000217",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.036838702857494354,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000218",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0673777386546135,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000219",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8016480803489685,
+      "previous_prediction": 0,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000221",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.012497765012085438,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000222",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.01421563420444727,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000224",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.13735638558864594,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000226",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.45472437143325806,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000229",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.29482370615005493,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000231",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.13318486511707306,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000232",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09673422574996948,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000233",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05439513549208641,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000237",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.030448852106928825,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000242",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8882347345352173,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000244",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0520157516002655,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000245",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9206263422966003,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000247",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8126133680343628,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000251",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3523944318294525,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000252",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.28859415650367737,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000255",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9402754306793213,
+      "previous_prediction": 0,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000256",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.43981504440307617,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000259",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9793540239334106,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "hurricane-florence_00000260",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7744519710540771,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000263",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.02294085919857025,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000264",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.03958543762564659,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000266",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0395490936934948,
+      "previous_prediction": 0,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000269",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9688562154769897,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000272",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03520698845386505,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000273",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9828040599822998,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000274",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.038412049412727356,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000275",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.34394288063049316,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000277",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09077159315347672,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000278",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.028948873281478882,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000279",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3042752742767334,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000282",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5979209542274475,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000284",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.13502877950668335,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000285",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.46694815158843994,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000289",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.665759265422821,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000290",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.033796168863773346,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000293",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04665432497859001,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000296",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.037858325988054276,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000297",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.07777993381023407,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000298",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0733373612165451,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000300",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.038372237235307693,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000302",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06796950101852417,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000303",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.045644596219062805,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000304",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.2020033746957779,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000306",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0444815568625927,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000308",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.045078545808792114,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000309",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.37466195225715637,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000310",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.08814097195863724,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000312",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08791885524988174,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000313",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6902807354927063,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000314",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.16276781260967255,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000315",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.18902158737182617,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000316",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.1135447770357132,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000319",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.4015924632549286,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000320",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.18427766859531403,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000324",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.039435647428035736,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000325",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.030598461627960205,
+      "previous_prediction": 0,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000328",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0274486280977726,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000329",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.975503146648407,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000330",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3020307123661041,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000331",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9509566426277161,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000332",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.009005739353597164,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000333",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.01730840653181076,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000334",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.047650642693042755,
+      "previous_prediction": 0,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000335",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.6186028718948364,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000336",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08017084747552872,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000337",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0285898856818676,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000338",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.7593499422073364,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000340",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.28045621514320374,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000341",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.22851498425006866,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000344",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.07632876187562943,
+      "previous_prediction": 0,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000345",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06447654217481613,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000346",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.042700570076704025,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000347",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.22304195165634155,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000349",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.035369060933589935,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000350",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.2852309048175812,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000353",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0896843895316124,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000355",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04998604580760002,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000356",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08162340521812439,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000357",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.16785143315792084,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000359",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.11576481908559799,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000360",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0299203023314476,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000361",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9902585744857788,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000362",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.045054033398628235,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000365",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.44705790281295776,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000366",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.983875572681427,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000368",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8330474495887756,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000369",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9897083640098572,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000370",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.07702228426933289,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000371",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03317852318286896,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000372",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.036686692386865616,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000374",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.042166538536548615,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000376",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3350142538547516,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000379",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9322377443313599,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000380",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0754292756319046,
+      "previous_prediction": 0,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000381",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919158816337585,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000382",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9828012585639954,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "hurricane-florence_00000387",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.02898521162569523,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000388",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8762819170951843,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000389",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9875002503395081,
+      "previous_prediction": 1,
+      "damaged_buildings": 27
+    },
+    {
+      "tile": "hurricane-florence_00000390",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.972032368183136,
+      "previous_prediction": 0,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000392",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.07758751511573792,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000393",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.025025490671396255,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000394",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6223374009132385,
+      "previous_prediction": 0,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000395",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9932123422622681,
+      "previous_prediction": 1,
+      "damaged_buildings": 20
+    },
+    {
+      "tile": "hurricane-florence_00000397",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0803258940577507,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000398",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05047280341386795,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000399",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.027730824425816536,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000401",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9702399373054504,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000403",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.028699133545160294,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000404",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.15748004615306854,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000405",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04262744262814522,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000406",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.11677030473947525,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000407",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9933846592903137,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "hurricane-florence_00000408",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.19664615392684937,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "hurricane-florence_00000409",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9960622191429138,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "hurricane-florence_00000410",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.995075523853302,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "hurricane-florence_00000411",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.969704270362854,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "hurricane-florence_00000414",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9775107502937317,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000416",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.04129662737250328,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000418",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03754241764545441,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000419",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919314980506897,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000420",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9708908796310425,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000423",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9726170301437378,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000424",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.10506124049425125,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000425",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5908603668212891,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000426",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.035358648747205734,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000427",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.948902428150177,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000428",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.993610680103302,
+      "previous_prediction": 1,
+      "damaged_buildings": 42
+    },
+    {
+      "tile": "hurricane-florence_00000431",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.08653552830219269,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000433",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.993852972984314,
+      "previous_prediction": 1,
+      "damaged_buildings": 61
+    },
+    {
+      "tile": "hurricane-florence_00000435",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.3656643033027649,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000436",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9905281066894531,
+      "previous_prediction": 1,
+      "damaged_buildings": 16
+    },
+    {
+      "tile": "hurricane-florence_00000437",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.994401752948761,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "hurricane-florence_00000438",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9913780689239502,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000441",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.07157564908266068,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000442",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9956005811691284,
+      "previous_prediction": 1,
+      "damaged_buildings": 63
+    },
+    {
+      "tile": "hurricane-florence_00000443",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.2643781304359436,
+      "previous_prediction": 0,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "hurricane-florence_00000444",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9053641557693481,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000445",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9924423694610596,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000446",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8424963355064392,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000449",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9854497909545898,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "hurricane-florence_00000450",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9936487078666687,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "hurricane-florence_00000451",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.984602689743042,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "hurricane-florence_00000452",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9935785531997681,
+      "previous_prediction": 1,
+      "damaged_buildings": 16
+    },
+    {
+      "tile": "hurricane-florence_00000453",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9850285053253174,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000454",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9940041899681091,
+      "previous_prediction": 1,
+      "damaged_buildings": 20
+    },
+    {
+      "tile": "hurricane-florence_00000455",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.4224550127983093,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000457",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9770335555076599,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000459",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9952717423439026,
+      "previous_prediction": 1,
+      "damaged_buildings": 55
+    },
+    {
+      "tile": "hurricane-florence_00000460",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9936999082565308,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000461",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9941127896308899,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "hurricane-florence_00000462",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9956176280975342,
+      "previous_prediction": 1,
+      "damaged_buildings": 27
+    },
+    {
+      "tile": "hurricane-florence_00000464",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9922956228256226,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000467",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.1901218295097351,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000469",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9757142066955566,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000470",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9954645037651062,
+      "previous_prediction": 1,
+      "damaged_buildings": 18
+    },
+    {
+      "tile": "hurricane-florence_00000472",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.993983805179596,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "hurricane-florence_00000473",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7131528258323669,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000474",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.151835635304451,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000475",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9945245981216431,
+      "previous_prediction": 1,
+      "damaged_buildings": 28
+    },
+    {
+      "tile": "hurricane-florence_00000476",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9923933744430542,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000477",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.09344077110290527,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000478",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9664369821548462,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000481",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9928184747695923,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "hurricane-florence_00000482",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7956829071044922,
+      "previous_prediction": 0,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000484",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.990378737449646,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "hurricane-florence_00000485",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9963119626045227,
+      "previous_prediction": 1,
+      "damaged_buildings": 66
+    },
+    {
+      "tile": "hurricane-florence_00000486",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.024699946865439415,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000490",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9637571573257446,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "hurricane-florence_00000492",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.984614908695221,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000493",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.03210354968905449,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000494",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9956205487251282,
+      "previous_prediction": 1,
+      "damaged_buildings": 17
+    },
+    {
+      "tile": "hurricane-florence_00000496",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5491167902946472,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000497",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9747931957244873,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000498",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9928613305091858,
+      "previous_prediction": 1,
+      "damaged_buildings": 20
+    },
+    {
+      "tile": "hurricane-florence_00000500",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9928497076034546,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "hurricane-florence_00000501",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.031240971758961678,
+      "previous_prediction": 0,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000503",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5243033170700073,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000504",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.47579309344291687,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000506",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9955641031265259,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "hurricane-florence_00000508",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9892007112503052,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "hurricane-florence_00000510",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.08138883858919144,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000512",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03664644435048103,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000513",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9912590384483337,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000514",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9906418919563293,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "hurricane-florence_00000515",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04279547929763794,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000516",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09637042135000229,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000517",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.25068724155426025,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "hurricane-florence_00000522",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.805746853351593,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "hurricane-florence_00000523",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.767428457736969,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000526",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.021653225645422935,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000527",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.19814255833625793,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000529",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0494367852807045,
+      "previous_prediction": 0,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000531",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8411418199539185,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000533",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05399675667285919,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000536",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5655236840248108,
+      "previous_prediction": 0,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "hurricane-florence_00000537",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.1033916175365448,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000538",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.03738468140363693,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "hurricane-florence_00000540",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.017630361020565033,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000542",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.008700145408511162,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "hurricane-florence_00000545",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.044788673520088196,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000002",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9521680474281311,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000003",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09128417819738388,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000004",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9380956292152405,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000005",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9894106984138489,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000006",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9949886202812195,
+      "previous_prediction": 1,
+      "damaged_buildings": 24
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000007",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9924764037132263,
+      "previous_prediction": 1,
+      "damaged_buildings": 75
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000009",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9896335601806641,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000011",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9860106706619263,
+      "previous_prediction": 1,
+      "damaged_buildings": 26
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000014",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9950177073478699,
+      "previous_prediction": 1,
+      "damaged_buildings": 26
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000015",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.977514386177063,
+      "previous_prediction": 1,
+      "damaged_buildings": 65
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000017",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7849240899085999,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000018",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9947612881660461,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000022",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03208870068192482,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000023",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9565192461013794,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000024",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9901003241539001,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000026",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.98861163854599,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000027",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9909607768058777,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000030",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9953529834747314,
+      "previous_prediction": 1,
+      "damaged_buildings": 32
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000031",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9948902130126953,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000033",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.4965820610523224,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000034",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9906750321388245,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000035",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9961829781532288,
+      "previous_prediction": 1,
+      "damaged_buildings": 34
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000036",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9205995202064514,
+      "previous_prediction": 1,
+      "damaged_buildings": 110
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000039",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9845976829528809,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000040",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9921080470085144,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000041",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.16174457967281342,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000042",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9911768436431885,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000044",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9941856861114502,
+      "previous_prediction": 1,
+      "damaged_buildings": 77
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000046",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9925873875617981,
+      "previous_prediction": 1,
+      "damaged_buildings": 42
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000047",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9950031638145447,
+      "previous_prediction": 1,
+      "damaged_buildings": 35
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000049",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9353169798851013,
+      "previous_prediction": 1,
+      "damaged_buildings": 75
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000050",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06417775899171829,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000051",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9921866655349731,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000055",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9943260550498962,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000056",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9789721965789795,
+      "previous_prediction": 1,
+      "damaged_buildings": 36
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000057",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.1317545473575592,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000058",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9843814373016357,
+      "previous_prediction": 1,
+      "damaged_buildings": 70
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000059",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.030754541978240013,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000060",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.994820237159729,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000063",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9958189129829407,
+      "previous_prediction": 1,
+      "damaged_buildings": 207
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000065",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9878625869750977,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000067",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6580193042755127,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000069",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.4676457941532135,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000070",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9722570776939392,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000072",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9864068627357483,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000073",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9914045333862305,
+      "previous_prediction": 1,
+      "damaged_buildings": 30
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000075",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9913124442100525,
+      "previous_prediction": 1,
+      "damaged_buildings": 65
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000076",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.1549985259771347,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000078",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9889953136444092,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000079",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9916290044784546,
+      "previous_prediction": 1,
+      "damaged_buildings": 119
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000081",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9398121237754822,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000084",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9945271611213684,
+      "previous_prediction": 1,
+      "damaged_buildings": 207
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000088",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9900859594345093,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000090",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.39437586069107056,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000091",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9794599413871765,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000093",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9736614227294922,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000094",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5567008852958679,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000095",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.038058921694755554,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000096",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9879190325737,
+      "previous_prediction": 1,
+      "damaged_buildings": 21
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000097",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8249559998512268,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000098",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9896917939186096,
+      "previous_prediction": 1,
+      "damaged_buildings": 42
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000101",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06889814138412476,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000103",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9948311448097229,
+      "previous_prediction": 1,
+      "damaged_buildings": 29
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000105",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9933578372001648,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000106",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05968347564339638,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000109",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9759654998779297,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000110",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0713953748345375,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000111",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9935826659202576,
+      "previous_prediction": 1,
+      "damaged_buildings": 48
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000114",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9906750321388245,
+      "previous_prediction": 1,
+      "damaged_buildings": 25
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000116",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9851909279823303,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000117",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9756543636322021,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000118",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9861246943473816,
+      "previous_prediction": 1,
+      "damaged_buildings": 43
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000119",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.6993570923805237,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000124",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9421440958976746,
+      "previous_prediction": 1,
+      "damaged_buildings": 92
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000125",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.009863030165433884,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000128",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08795473724603653,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000129",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9724496006965637,
+      "previous_prediction": 1,
+      "damaged_buildings": 102
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000130",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9914941787719727,
+      "previous_prediction": 1,
+      "damaged_buildings": 50
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000132",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.14899659156799316,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000134",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9608538746833801,
+      "previous_prediction": 1,
+      "damaged_buildings": 18
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000135",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9913669228553772,
+      "previous_prediction": 1,
+      "damaged_buildings": 25
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000136",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.048496000468730927,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000137",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8660240173339844,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000138",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9908536672592163,
+      "previous_prediction": 1,
+      "damaged_buildings": 42
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000140",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9903849363327026,
+      "previous_prediction": 1,
+      "damaged_buildings": 14
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000142",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.6218806505203247,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000146",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9854030609130859,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000147",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9926196932792664,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000148",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5343290567398071,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000149",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.06742377579212189,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000151",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9889864921569824,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000152",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919601082801819,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000153",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.5322225689888,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000155",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9918068647384644,
+      "previous_prediction": 1,
+      "damaged_buildings": 204
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000156",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.4112192690372467,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000158",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9939338564872742,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000161",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9476158022880554,
+      "previous_prediction": 1,
+      "damaged_buildings": 170
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000162",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9957697987556458,
+      "previous_prediction": 1,
+      "damaged_buildings": 58
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000163",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09274081885814667,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000164",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9947570562362671,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000165",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8767399191856384,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000166",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03974895924329758,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000168",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.0604218915104866,
+      "previous_prediction": 0,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000169",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0663621574640274,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000170",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9927963614463806,
+      "previous_prediction": 1,
+      "damaged_buildings": 26
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000171",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.10008422285318375,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000173",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.6022552847862244,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000174",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9862024188041687,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000175",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08731058984994888,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000176",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.990908145904541,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000177",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.0613771453499794,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000179",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3764941692352295,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000180",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.03647087886929512,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000182",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.16554532945156097,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000183",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9644668102264404,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000185",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.40349337458610535,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000187",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8315110802650452,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000189",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9732407331466675,
+      "previous_prediction": 1,
+      "damaged_buildings": 25
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000190",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9917163252830505,
+      "previous_prediction": 1,
+      "damaged_buildings": 18
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000191",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9713835716247559,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000192",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.014871004037559032,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000196",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9962112903594971,
+      "previous_prediction": 1,
+      "damaged_buildings": 31
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000199",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.13367298245429993,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000200",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.1539992392063141,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000203",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08490283787250519,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000205",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9962002635002136,
+      "previous_prediction": 1,
+      "damaged_buildings": 41
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000208",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9929734468460083,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000209",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9923304319381714,
+      "previous_prediction": 1,
+      "damaged_buildings": 28
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000210",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.36966583132743835,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000214",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.14017924666404724,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000216",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.08242150396108627,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000220",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9866234660148621,
+      "previous_prediction": 1,
+      "damaged_buildings": 39
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000221",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.7843741178512573,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000223",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9955084323883057,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000224",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.03807977959513664,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000225",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.05131598189473152,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000226",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8013923168182373,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000228",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9896084666252136,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000229",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9881993532180786,
+      "previous_prediction": 1,
+      "damaged_buildings": 14
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000231",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8909443616867065,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000233",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9824511408805847,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000234",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.2718553841114044,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000235",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9804000854492188,
+      "previous_prediction": 1,
+      "damaged_buildings": 19
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000237",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9923055768013,
+      "previous_prediction": 1,
+      "damaged_buildings": 21
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000239",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.8679152131080627,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000241",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9665212631225586,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000243",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09808472543954849,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000244",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.028964607045054436,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000245",
+      "actual": 1,
+      "predicted": 0,
+      "score": 0.01557855773717165,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000246",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.7601761817932129,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000247",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.012059595435857773,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000248",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.971572995185852,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000249",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9812089204788208,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000250",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9857843518257141,
+      "previous_prediction": 1,
+      "damaged_buildings": 40
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000251",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9959378242492676,
+      "previous_prediction": 1,
+      "damaged_buildings": 32
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000252",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.8532694578170776,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000253",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9893028140068054,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000254",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9906705617904663,
+      "previous_prediction": 1,
+      "damaged_buildings": 14
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000258",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.04830063506960869,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000259",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9922968745231628,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000260",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9961829781532288,
+      "previous_prediction": 1,
+      "damaged_buildings": 35
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000264",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9641587138175964,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000267",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9940793514251709,
+      "previous_prediction": 1,
+      "damaged_buildings": 17
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000268",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9879791736602783,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000270",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9944773316383362,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000271",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9721823930740356,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000272",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9932014346122742,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000274",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9600860476493835,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000275",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9947391152381897,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000276",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9936075210571289,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000277",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9949821829795837,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000280",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9944648146629333,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000281",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.14350749552249908,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000283",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9955185651779175,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000286",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9946324825286865,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000287",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9943926334381104,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000291",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9945853352546692,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000293",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9685205221176147,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000296",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9921777844429016,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000297",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9785928130149841,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000298",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.990449845790863,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000299",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919588565826416,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000300",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9714694023132324,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000301",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9919445514678955,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000302",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9769457578659058,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000304",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.7869777083396912,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000306",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9776285290718079,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000308",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9942307472229004,
+      "previous_prediction": 1,
+      "damaged_buildings": 7
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000309",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.9411423802375793,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000312",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9105454087257385,
+      "previous_prediction": 1,
+      "damaged_buildings": 3
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000313",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.2281636893749237,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000314",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9927379488945007,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000315",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9498790502548218,
+      "previous_prediction": 1,
+      "damaged_buildings": 4
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000318",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9946411848068237,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000320",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.10243931412696838,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000321",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9939876794815063,
+      "previous_prediction": 1,
+      "damaged_buildings": 12
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000324",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9952892065048218,
+      "previous_prediction": 1,
+      "damaged_buildings": 17
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000325",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.993676483631134,
+      "previous_prediction": 1,
+      "damaged_buildings": 10
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000327",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.4169054627418518,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000330",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9926398992538452,
+      "previous_prediction": 1,
+      "damaged_buildings": 9
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000331",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9631208181381226,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000333",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9132261872291565,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000334",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.12503421306610107,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000337",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9885398745536804,
+      "previous_prediction": 1,
+      "damaged_buildings": 6
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000338",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9782153964042664,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000340",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9941337704658508,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000341",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.48656025528907776,
+      "previous_prediction": 1,
+      "damaged_buildings": 1
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000344",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9687923192977905,
+      "previous_prediction": 1,
+      "damaged_buildings": 46
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000345",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9404715895652771,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000346",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9939749836921692,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000348",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.991561233997345,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000351",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9912688732147217,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000353",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.991919755935669,
+      "previous_prediction": 1,
+      "damaged_buildings": 8
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000355",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.7171521782875061,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000356",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9881232380867004,
+      "previous_prediction": 1,
+      "damaged_buildings": 5
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000357",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9950039982795715,
+      "previous_prediction": 1,
+      "damaged_buildings": 15
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000361",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.5292837023735046,
+      "previous_prediction": 1,
+      "damaged_buildings": 2
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000362",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.3340460956096649,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000368",
+      "actual": 0,
+      "predicted": 1,
+      "score": 0.958968997001648,
+      "previous_prediction": 1,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000369",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9948762059211731,
+      "previous_prediction": 1,
+      "damaged_buildings": 23
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000370",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9884659051895142,
+      "previous_prediction": 1,
+      "damaged_buildings": 13
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000371",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.049235448241233826,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000372",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.09007298201322556,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000373",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9946619868278503,
+      "previous_prediction": 1,
+      "damaged_buildings": 16
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000374",
+      "actual": 0,
+      "predicted": 0,
+      "score": 0.11328496038913727,
+      "previous_prediction": 0,
+      "damaged_buildings": 0
+    },
+    {
+      "tile": "santa-rosa-wildfire_00000376",
+      "actual": 1,
+      "predicted": 1,
+      "score": 0.9900651574134827,
+      "previous_prediction": 1,
+      "damaged_buildings": 11
+    }
+  ]
+}

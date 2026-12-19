@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <title>Crisis Room of Control (CRC)</title>
+  <link rel="icon" href="media/crc-mark.webp">
+  <script>
+    try {
+      if (localStorage.getItem("crc-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="labs.css">
+  <script defer src="icons.js"></script>
+  <script defer src="bridge.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="national.js"></script>
+  <script defer src="city.js"></script>
+  <link rel="stylesheet" href="inference.css">
+  <script defer src="inference.js"></script>
+  <script defer src="console.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="identity" aria-label="Crisis Room of Control (CRC) home"><img src="media/crc-mark.webp" width="47" height="47" alt=""><span>CRC<small>CRISIS ROOM OF CONTROL</small></span></button>
+    <nav aria-label="Workspace">
+      <button class="tab selected" data-page="city" aria-label="City dispatch" aria-current="page"><i data-icon="city"></i><span>City<span class="tab-detail"> dispatch</span></span></button>
+      <button class="tab" data-page="national" aria-label="National response"><i data-icon="globe"></i><span>National<span class="tab-detail"> response</span></span></button>
+      <button class="tab" data-page="vision" aria-label="Vision lab"><i data-icon="scan-eye"></i><span>Vision<span class="tab-detail"> lab</span></span></button>
+      <button class="tab" data-page="inference" aria-label="Model inference"><i data-icon="brain-circuit"></i><span><span class="tab-detail">Model </span>inference</span></button>
+      <button class="tab" data-page="results"><i data-icon="chart-no-axes-combined"></i><span>Results</span></button>
+    </nav>
+    <div class="system"><span class="status"><i></i>System online</span>
+      <button id="theme" class="square" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><i data-icon="moon"></i></button>
+      <button id="audio" class="square" aria-pressed="false" aria-label="Enable sound" title="Enable sound"><i data-icon="volume-x"></i></button>
+      <button id="help" class="square" aria-label="How to play" title="How to play (?)"><i data-icon="help"></i></button>
+    </div>
+  </header>
+  <main id="workspace-content" tabindex="0" aria-label="Workspace content">
+    <section id="dispatch">
+      <div class="strip">
+        <div class="metrics">
+          <article class="local-stat" style="--tone:var(--red)"><i data-icon="siren"></i><div><small>Active incidents</small><strong id="active">–</strong> <span id="critical"></span></div></article>
+          <article class="local-stat" style="--tone:var(--blue)"><i data-icon="truck"></i><div><small>Units ready</small><strong id="ready">–</strong> <span id="total"></span></div></article>
+          <article class="local-stat" style="--tone:var(--mint)"><i data-icon="circle-check"></i><div><small>Resolved</small><strong id="resolved">–</strong></div></article>
+          <article class="national-stat" style="--tone:var(--blue)"><i data-icon="people"></i><div><small>People affected</small><strong id="affected">–</strong></div></article>
+          <article class="national-stat" style="--tone:var(--mint)"><i data-icon="circle-check"></i><div><small>People reached</small><strong id="reached">–</strong></div></article>
+          <article class="national-stat" style="--tone:var(--red)"><i data-icon="clock-3"></i><div><small>Awaiting assistance</small><strong id="awaiting">–</strong></div></article>
+          <article class="national-stat" style="--tone:var(--mint)"><i data-icon="circle-gauge"></i><div><small>Response coverage</small><strong id="coverage">–</strong></div></article>
+          <article class="local-stat" style="--tone:var(--gold)" title="Cumulative civilian harm"><i data-icon="heart-pulse"></i><div><small>Civilian harm</small><strong id="harm">–</strong></div></article>
+        </div>
+        <div class="actions">
+          <button id="config" disabled title="Scenario and seed" aria-haspopup="dialog"><i data-icon="sliders-horizontal"></i><span id="scenario-name">Scenario</span><i data-icon="chevron-down"></i></button>
+          <button id="compare" disabled title="Compare dispatchers"><i data-icon="git-compare-arrows"></i>Compare</button>
+        </div>
+        <div class="national-summary">
+          <span id="operations-summary"></span>
+          <button id="explain-coverage" aria-haspopup="dialog"><i data-icon="help"></i>How estimates work</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="map-panel" aria-labelledby="map-title">
+          <p id="run-error" class="notice" role="alert" hidden></p>
+          <div id="map-wrap" class="map-wrap">
+            <canvas id="basemap" aria-hidden="true"></canvas>
+            <canvas id="map" tabindex="0" aria-label="Operations map. Drag incidents to relocate. Use plus and minus to zoom. Use the incident queue to select an incident."></canvas>
+            <div class="location"><h1 id="map-title">Dhanmondi</h1><div><i data-icon="map-pin"></i><span id="region">Dhaka, Bangladesh</span></div></div>
+            <div class="tools">
+              <button id="layers" aria-expanded="false" title="Map layers"><i data-icon="layers"></i>Layers<i data-icon="chevron-down"></i></button>
+              <button id="expand-map" class="square" type="button" aria-pressed="false" title="Expand map" aria-label="Expand map"><i data-icon="expand"></i></button>
+            </div>
+            <div class="map-layers" aria-label="Map layers" hidden>
+              <button id="routes" aria-pressed="true">Routes</button><button id="centers" aria-pressed="true">Stations</button>
+              <button id="district-labels" aria-pressed="true" hidden>District labels</button>
+              <button id="corridors" aria-pressed="true" hidden>Transport corridors</button>
+              <button id="depth" aria-pressed="true">3D buildings</button><button id="heat" aria-pressed="false">Risk heatmap</button>
+            </div>
+            <div class="zoom-controls"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="fit" title="Reset map view" aria-label="Reset map view"><i data-icon="locate-fixed"></i></button></div>
+            <div class="compass"><b>N</b><span></span></div>
+            <div class="map-legend" id="legend"></div>
+            <div id="map-scale" class="map-scale" hidden></div>
+            <div id="map-selection" class="map-selection" hidden></div>
+            <div class="map-tooltip" id="map-tooltip" hidden></div>
+            <a id="map-credit" class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+            <div id="loading" role="status"><i data-icon="radar"></i>Loading operations map</div>
+          </div>
+          <div class="control-bar">
+            <div class="clock"><span id="clock-status">PAUSED</span><strong id="clock">–</strong></div>
+            <button id="play" disabled class="primary"><i data-icon="play"></i>Start</button>
+            <button id="step" class="square" disabled title="Step forward (.)" aria-label="Step"><i data-icon="step-forward"></i></button>
+            <button id="reset" disabled class="square" title="Reset simulation" aria-label="Reset"><i data-icon="rotate-ccw"></i></button>
+            <div class="speeds" aria-label="Playback speed"><button aria-pressed="true">1×</button><button>2×</button><button>4×</button><button>8×</button></div>
+            <span class="spacer"></span><button id="timeline" disabled aria-label="Timeline" title="Timeline and export"><i data-icon="history"></i><span>Timeline</span></button>
+            <progress id="elapsed" aria-label="Simulation progress" value="0" max="90"></progress>
+          </div>
+        </section>
+        <aside class="operations">
+          <section class="panel incident-panel">
+            <div class="panel-head"><h2>Incident queue</h2><span class="count" id="queue-count">0</span><span class="spacer"></span><button id="inject" disabled><i data-icon="plus"></i>Inject event</button></div>
+            <div class="queue" id="queue"></div>
+          </section>
+          <section class="panel fleet-panel">
+            <div class="panel-head"><h2>Response fleet</h2><span class="count" id="fleet-count">0</span><span class="spacer"></span>
+              <label class="picker" title="Change dispatcher without resetting"><i data-icon="cpu"></i><select id="policy" disabled aria-label="Dispatcher"></select><i data-icon="chevron-down"></i></label>
+            </div>
+            <div class="fleet" id="fleet"></div>
+            <p id="decision-summary" class="decision-summary" hidden></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <dialog id="edit-fleet">
+      <form id="fleet-form">
+        <div class="dialog-head"><div><div class="eyebrow">Response fleet</div><h2 id="fleet-edit-title"></h2></div><button type="button" class="close" aria-label="Close">×</button></div>
+        <label><span id="fleet-question"></span><select id="fleet-choice"></select></label>
+        <p id="fleet-hint" class="muted"></p>
+        <div class="dialog-actions"><button type="button" class="close">Cancel</button><button id="fleet-apply" class="primary">Choose on map</button></div>
+      </form>
+    </dialog>
+    <dialog id="delete-call" aria-labelledby="delete-title">
+      <div class="dialog-head"><div><div class="eyebrow">Scenario edit</div><h2 id="delete-title">Delete incident?</h2></div><button type="button" class="close" aria-label="Close">×</button></div>
+      <strong id="delete-target"></strong>
+      <p id="delete-effects"></p>
+      <p class="muted">Earlier timeline entries stay in place. The incident won’t count as resolved. Other incidents and future events are unchanged.</p>
+      <div class="dialog-actions"><button class="close" autofocus>Cancel</button><button id="confirm-delete">Delete incident</button></div>
+    </dialog>
+    <dialog id="settings">
+      <form id="settings-form">
+        <div class="dialog-head"><div><div class="eyebrow">Simulation</div><h2>New scenario</h2></div><button type="button" class="close" aria-label="Close">×</button></div>
+        <label>Scenario<select id="scenario" aria-label="Scenario"></select></label>
+        <label>Seed<input id="seed" aria-label="Scenario seed" type="number" value="44" min="0" max="999999" required></label>
+        <p class="muted">The same scenario and seed reproduce the same scheduled events. Starting over clears the current run.</p>
+        <div class="dialog-actions"><button type="button" class="close">Cancel</button><button class="primary">Load scenario</button></div>
+      </form>
+    </dialog>
+    <dialog id="history">
+      <div class="dialog-head"><div><div class="eyebrow" id="run-info"></div><h2 id="report-title">Response timeline</h2></div><button class="close" aria-label="Close">×</button></div>
+      <p id="summary"></p>
+      <h3 id="chart-title"></h3>
+      <canvas id="chart" aria-labelledby="chart-title"></canvas>
+      <ol id="log" class="log"></ol>
+      <div class="dialog-actions"><a id="export" href="#"><i data-icon="download"></i>Export run</a><button id="compare-report">Compare</button></div>
+    </dialog>
+    <dialog id="coverage-guide" aria-labelledby="coverage-title">
+      <div class="dialog-head"><h2 id="coverage-title">National response metrics</h2><button class="close" aria-label="Close">×</button></div>
+      <p><b>People affected</b> adds up estimated exposure across all incidents so far, including resolved ones. Someone affected by two incidents can count twice. Deleting an incident removes its population from these estimates.</p>
+      <p><b>People reached</b> counts an incident’s population once all required teams first arrive. Work can continue after that point. Everyone still waiting for a full response counts toward <b>Awaiting assistance</b>.</p>
+      <p><b>Response coverage</b> is the share of affected people reached. An empty scenario shows a dash. The 24-hour and 72-hour comparisons measure the time from each incident’s start until all required teams arrive.</p>
+    </dialog>
+    <dialog id="guide">
+      <div class="dialog-head"><div><div class="eyebrow">Crisis Room of Control · CRC</div><h2>How to play</h2></div><button class="close" aria-label="Close">×</button></div>
+      <p>Send the required teams to each incident as quickly as possible. In National response, compare how many people each dispatcher reaches within 24 and 72 hours. In City dispatch, aim to minimize civilian harm.</p>
+      <h3>Direct the fleet</h3><p>Select a call, then dispatch a compatible unit. The dispatcher handles remaining calls when time advances. Select <b>Manual</b> above the fleet to make every assignment yourself.</p>
+      <p><b>PPO + Priority</b> lets the model choose first. Priority assigns remaining idle units to reachable calls. MaskablePPO alone can hold every unit, especially in national flood scenarios.</p>
+      <h3>Run an experiment</h3><p>Use the scenario menu to change the seed. Inject an event to close roads or reinforce a station. Compare replays the original scenario with each automatic dispatcher.</p>
+      <h3>Model inference</h3><p>Run a model or follow the guided demo. The decision log also records live model calls from the dispatch maps and Vision lab. You can select a log entry to inspect it.</p>
+      <h3>Map controls</h3><p>Use the − and + buttons beside each sector to remove or add units. Drag a unit to reposition it. Assigned units continue toward their target from the new location. Select an active incident on the map or in the queue to move or delete it. Drag an incident marker to move it and reroute assigned units. Drag empty space to pan. Zoom with the + / − controls or Ctrl + wheel. Space starts or pauses, period advances a tick and Escape cancels a selection.</p>
+      <p class="muted" id="map-note"></p>
+    </dialog>
+    <section id="inference" hidden>
+      <div class="lab-header">
+        <div><h1>Model inference</h1><p>Inspect model predictions and the inputs behind each decision.</p></div>
+        <div class="lab-actions">
+          <button id="replay" title="Run an independent simulation, skipping ticks with no decisions">Play decisions</button>
+          <button id="tour"><i data-icon="circle-play"></i>Guided demo</button>
+          <button id="predict" class="primary"><i data-icon="play"></i>Run inference</button>
+        </div>
+      </div>
+      <div class="model-list" id="models" aria-label="Select model"></div>
+      <div id="lesson" hidden></div>
+      <div id="experiment"></div>
+      <p role="status" id="lab-notice" hidden></p>
+      <div class="lab-grid">
+        <section class="panel architecture">
+          <div class="panel-head"><i data-icon="network"></i><h2 id="net-title"></h2><span class="spacer"></span><span id="net-source"></span></div>
+          <div id="network"></div>
+          <div id="net-meta"></div>
+        </section>
+        <section class="panel verdict">
+          <div class="panel-head"><i data-icon="target"></i><h2>Prediction</h2><span class="spacer"></span><span id="elapsed-ms"></span></div>
+          <div id="outputs" aria-live="polite"></div>
+        </section>
+        <section class="panel features">
+          <div class="panel-head"><i data-icon="sliders-horizontal"></i><h2>Input features</h2><span class="spacer"></span><button id="inspect">Inspect values</button></div>
+          <div id="inputs"></div>
+        </section>
+        <section class="panel decisions">
+          <div class="panel-head"><i data-icon="activity"></i><h2>Decision log</h2><span class="spacer"></span><button id="save-log" title="Download session predictions as JSON"><i data-icon="download"></i>Export</button></div>
+          <div id="traces"></div>
+        </section>
+      </div>
+      <p class="lab-foot">Latency measures CPU model computation, excluding model loading, network transit and rendering. The log keeps the last 80 predictions in this tab.</p>
+      <dialog id="tensor"><div class="dialog-head"><h2>Model values</h2><button type="button" class="close" aria-label="Close">×</button></div><div id="tensor-body"></div></dialog>
+    </section>
+    <section id="vision" hidden>
+      <div class="page-heading"><div><h1>Vision lab</h1><p>Compare satellite imagery or search the synthetic person gallery.</p></div></div>
+      <div class="vision-layout">
+        <section class="panel damage-panel">
+          <div class="panel-head"><div class="panel-title"><span class="accent" data-icon="city"></span><h2>Damage assessment</h2></div><span class="count" id="damage-model">xBD · DINOv2</span></div>
+          <div class="vision-body">
+            <p class="damage-intro">Upload two aligned images of the same area.</p>
+            <p class="muted" id="damage-upload-guide">Use matching dimensions and scale. PNG, JPEG or WebP, 128–1,024 px per edge and up to 5 MB each.</p>
+            <div class="damage-uploads">
+              <label><i data-icon="image-up"></i>Before event<span id="before-filename" aria-hidden="true">Choose image</span><input id="damage-before" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="damage-upload-guide"></label>
+              <label><i data-icon="image-up"></i>After event<span id="after-filename" aria-hidden="true">Choose image</span><input id="damage-after" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="damage-upload-guide"></label>
+            </div>
+            <div class="form-row damage-actions">
+              <button class="primary" id="assess" type="button" disabled><i data-icon="scan-line"></i>Assess damage</button>
+              <button id="damage-example" type="button" hidden>Load xBD example</button>
+              <button id="open-damage-evaluation" type="button">View evaluation</button>
+            </div>
+            <p id="damage-feedback" class="muted" role="status" aria-live="polite"></p>
+            <div class="image-pair" id="damage-pair" hidden>
+              <figure id="damage-before-frame" hidden><img id="before-image" alt="Before-event satellite image"><figcaption>Before</figcaption></figure>
+              <figure id="damage-after-frame" hidden>
+                <div class="damage-after-view">
+                  <img id="after-image" alt="After-event satellite image">
+                  <img id="damage-mask" alt="Predicted damaged-building areas" hidden>
+                </div>
+                <figcaption>After</figcaption>
+              </figure>
+            </div>
+            <div class="damage-image-actions">
+              <p class="muted" id="damage-example-source" hidden>Santa Rosa wildfire · xBD / Maxar Open Data</p>
+              <button id="damage-mask-toggle" type="button" aria-controls="damage-mask" aria-pressed="false" hidden>Damage overlay</button>
+            </div>
+            <p id="damage-mask-legend" class="muted" hidden><span class="damage-mask-key" aria-hidden="true"></span><span id="damage-mask-summary"></span></p>
+            <div id="damage-scores"></div>
+            <button id="damage-export" type="button" hidden>Download prediction CSV</button>
+          </div>
+        </section>
+        <section class="panel search-panel">
+          <div class="panel-head"><div class="panel-title"><span class="accent" data-icon="scan-face"></span><h2>Person search</h2></div><button id="add-person" type="button"><i data-icon="user-round-plus"></i>Add person</button></div>
+          <div class="vision-body">
+            <form id="find-form">
+              <div class="search-fields">
+                <label for="query">Clothing description<input id="query" value="Green jacket, white trousers and green shoes" required></label>
+                <label>Search model<select id="engine" disabled><option>Loading models…</option></select></label>
+              </div>
+              <button class="primary" disabled><i data-icon="search"></i>Find candidates</button>
+            </form>
+            <p id="find-feedback" class="muted" role="status">Enter clothing colors to rank the synthetic gallery.</p>
+            <div class="gallery-heading"><h3 id="gallery-title">Gallery</h3><span id="gallery-count" class="count"></span></div>
+            <div id="gallery" class="gallery"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="page-heading">
+        <div><h1>Results</h1><p>Compare dispatch policies and vision models on held-out data.</p></div>
+        <div class="setup">
+          <label>Evaluation<select id="result-group"><option value="dispatch">Dispatch agents</option><option value="find">Person search</option></select></label>
+          <label id="result-map-label">Map<select id="result-map"><option value="city">City dispatch</option><option value="national">National response</option></select></label>
+          <button class="primary" id="open-figures" type="button">Evaluation figures</button>
+          <button id="results-damage-evaluation" type="button">Damage evaluation</button>
+        </div>
+      </div>
+      <section class="panel results-panel">
+        <div class="panel-head"><div class="panel-title"><span class="accent" data-icon="chart-column"></span><h2 id="results-title">Dispatch agents</h2></div><div id="result-downloads" class="result-downloads"></div></div>
+        <div id="results-data" class="results-content" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section id="figures" hidden>
+      <div class="page-heading">
+        <div><h1>Evaluation figures</h1><p>Explore the dispatch benchmarks and contrastive learning experiments.</p></div>
+        <button id="figures-back">Back to Results</button>
+      </div>
+      <div class="figure-groups" aria-label="Figure collection">
+        <button data-collection="dispatch">Reinforcement learning</button>
+        <button data-collection="find">Contrastive learning</button>
+        <button data-collection="archived">Synthetic damage archive</button>
+      </div>
+      <div id="figure-content" aria-live="polite"></div>
+    </section>
+    <dialog id="figure-viewer" aria-labelledby="figure-name">
+      <div class="dialog-head"><h2 id="figure-name"></h2><button class="close" aria-label="Close figure">×</button></div>
+      <div class="figure-scroll"><img id="figure-full" alt=""></div>
+      <div class="figure-tools"><button id="figure-scale">Actual size</button><a id="figure-save">Download PNG</a></div>
+    </dialog>
+    <section id="damage-evaluation" hidden>
+      <div class="page-heading">
+        <div><h1>Damage evaluation</h1><p>Building damage prediction on held-out xBD disasters.</p></div>
+        <div class="setup"><button id="damage-evaluation-back" type="button">Back to Vision lab</button></div>
+      </div>
+      <section class="panel results-panel">
+        <div class="panel-head"><div class="panel-title"><span class="accent" data-icon="chart-column"></span><h2>Held-out xBD results</h2></div><div id="damage-downloads" class="result-downloads"></div></div>
+        <div id="damage-evaluation-data" class="results-content" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <dialog id="person-dialog" aria-labelledby="person-title">
+      <form id="person-form">
+        <div class="dialog-head"><h2 id="person-title">Add a synthetic person</h2><button type="button" class="close" aria-label="Close dialog">×</button></div>
+        <div class="person-editor">
+          <figure><img id="person-preview" alt="Preview of the custom clothing"><figcaption>Clothing preview</figcaption></figure>
+          <div>
+            <label>Name<input name="name" maxlength="45" required placeholder="e.g. Demo candidate"></label>
+            <label>Jacket color<select name="jacket"></select></label>
+            <label>Trouser color<select name="trousers"></select></label>
+            <label>Shoe color<select name="shoes"></select></label>
+          </div>
+        </div>
+        <p id="person-feedback" class="muted" role="status"></p>
+        <div class="dialog-actions"><button type="button" class="close">Cancel</button><button class="primary">Add and search</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="events">
+      <form id="event-form">
+        <div class="dialog-head"><div><div class="eyebrow">SCENARIO CONTROLS</div><h2>Inject an event</h2></div><button type="button" class="close" aria-label="Close dialog">×</button></div>
+        <label>Event<select id="event-type" aria-label="Event"></select></label>
+        <label id="detail-label">Type<select id="event-detail" aria-label="Event detail"></select></label>
+        <label id="intensity-label">Intensity <output id="intensity-value">6</output><input id="event-intensity" type="range" min="1" max="10" step=".5" value="6"></label>
+        <p class="muted" id="event-hint"></p>
+        <div class="dialog-actions"><button type="button" class="close">Cancel</button><button class="primary" id="submit-event">Continue</button></div>
+      </form>
+    </dialog>
+    <dialog id="comparison">
+      <div class="dialog-head"><div><div class="eyebrow">PAIRED SIMULATION</div><h2>Dispatcher comparison</h2></div><button type="button" class="close" aria-label="Close dialog">×</button></div>
+      <p class="muted" id="comparison-status" role="status"></p><div id="comparison-data"></div>
+    </dialog>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

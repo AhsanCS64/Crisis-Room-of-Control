@@ -1,0 +1,14 @@
+{
+  "clip-projections.pt": "b169c6c92bc1d576bfb647ad4576b07c08712960712ba0a5bfa9a46c3375b4c1",
+  "crisisfind.pt": "8e4c9bd884d49fe36502d4a41a8273b29b621eda152f9134ce266b5a52882e8f",
+  "damage-binary-encoder/config.json": "53ffb99df3c5821414ca5af2d742f0182a42ea54b86a5821d3499e61dc052a27",
+  "damage-binary-encoder/model.safetensors": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+  "ppo-city-44.npz": "fd3eeab10b50e1de7a96c08fd9c3d7618382a2eaba2ba5012da496b1873f05fc",
+  "ppo-city-45.npz": "587b0a2ce873532774541ab81c2c01cfac9cf512d4f6833931098a89d0ef0c1a",
+  "ppo-city-46.npz": "077f7222b39ff285662c2df4efcfd28f6d979941200249f515a1231874d38e38",
+  "ppo-national-44.npz": "039c6281bdc6d7847dacdef9790462cef598e8aca030e50fb27335b1925e7769",
+  "ppo-national-45.npz": "fb8474fcc04857a1f6c7835a0727084ad4c2792ac98467869d0317fcbd7bb639",
+  "ppo-national-46.npz": "b1c7ea31d017b5f55da4e47ae41c7da30b75d0dba12ea30748c71c34d2a4e3f9",
+  "storm-classifier.pt": "641ecb6759faff85133f307ce2fe17399b639fca531b01204236e0041e43ca07",
+  "xbd-segment.pt": "bd820bf449583afd60bf032b8c0d38bf8db42fed8c9e908961ff44ecc86e0707"
+}

@@ -1,0 +1,73 @@
+{
+  "task": "damaged-building pixels",
+  "validation": {
+    "threshold": 0.85,
+    "tiles": 359,
+    "iou": 0.17631339966973886,
+    "dice": 0.2997728321708152,
+    "precision": 0.2398632485786997,
+    "recall": 0.39957221969049456,
+    "true_positive": 1902679,
+    "true_negative": 365405315,
+    "false_positive": 6029670,
+    "false_negative": 2859111,
+    "events": {
+      "hurricane-matthew": {
+        "iou": 0.3092760192297765,
+        "dice": 0.4724382249232947,
+        "precision": 0.5619966600086722,
+        "recall": 0.4075000049366388,
+        "true_positive": 1857286,
+        "true_negative": 243372048,
+        "false_positive": 1447513,
+        "false_negative": 2700471
+      },
+      "mexico-earthquake": {
+        "iou": 0.009484161723625682,
+        "dice": 0.018790114958182443,
+        "precision": 0.00980929433501529,
+        "recall": 0.22247871667818442,
+        "true_positive": 45393,
+        "true_negative": 122033267,
+        "false_positive": 4582157,
+        "false_negative": 158640
+      }
+    }
+  },
+  "test": {
+    "threshold": 0.85,
+    "tiles": 545,
+    "iou": 0.39248497797011805,
+    "dice": 0.5637187965104792,
+    "precision": 0.4923418888796481,
+    "recall": 0.6593003917988279,
+    "true_positive": 4309697,
+    "true_negative": 560266787,
+    "false_positive": 4443767,
+    "false_negative": 2227076,
+    "events": {
+      "hurricane-florence": {
+        "iou": 0.31805132899751354,
+        "dice": 0.48260841137259464,
+        "precision": 0.4221032890760805,
+        "recall": 0.563361810128695,
+        "true_positive": 948472,
+        "true_negative": 331301795,
+        "false_positive": 1298542,
+        "false_negative": 735121
+      },
+      "santa-rosa-wildfire": {
+        "iou": 0.4202369097338782,
+        "dice": 0.591784239451461,
+        "precision": 0.5165989133859478,
+        "recall": 0.6925819771778504,
+        "true_positive": 3361225,
+        "true_negative": 228964992,
+        "false_positive": 3145225,
+        "false_negative": 1491955
+      }
+    }
+  },
+  "seed": 29,
+  "epoch": 4
+}

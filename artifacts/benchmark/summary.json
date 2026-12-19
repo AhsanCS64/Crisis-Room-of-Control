@@ -1,0 +1,498 @@
+{
+  "city": {
+    "normal": {
+      "paired_runs": 50,
+      "mean_harm": {
+        "nearest": 34075.462,
+        "priority": 34307.864,
+        "optimizer": 34307.864,
+        "learned": 36390.662
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": -232.40200000000004,
+          "bootstrap_ci95": [
+            -1328.5159999999996,
+            869.5440000000008
+          ],
+          "wilcoxon_p": 0.7063814838336036
+        },
+        "priority": {
+          "mean_difference": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 2082.798,
+          "bootstrap_ci95": [
+            1394.30405,
+            2777.9369999999994
+          ],
+          "wilcoxon_p": 1.35512224384434e-06
+        }
+      },
+      "ranking": [
+        "nearest",
+        "priority",
+        "optimizer",
+        "learned"
+      ]
+    },
+    "surge": {
+      "paired_runs": 50,
+      "mean_harm": {
+        "nearest": 92308.00399999999,
+        "priority": 90858.71800000001,
+        "optimizer": 90848.71800000001,
+        "learned": 92846.15400000001
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 1459.2859999999998,
+          "bootstrap_ci95": [
+            -1801.2267000000008,
+            4678.169500000001
+          ],
+          "wilcoxon_p": 0.22231487615329293
+        },
+        "priority": {
+          "mean_difference": 10.0,
+          "bootstrap_ci95": [
+            0.0,
+            29.2
+          ],
+          "wilcoxon_p": 0.17971249487899976
+        },
+        "learned": {
+          "mean_difference": 1997.4359999999995,
+          "bootstrap_ci95": [
+            543.6057499999981,
+            3431.8994499999994
+          ],
+          "wilcoxon_p": 0.006525205201144857
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "blockage": {
+      "paired_runs": 50,
+      "mean_harm": {
+        "nearest": 35075.93,
+        "priority": 35148.04,
+        "optimizer": 35148.04,
+        "learned": 37391.734
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": -72.11000000000014,
+          "bootstrap_ci95": [
+            -1308.6756500000001,
+            1335.9387
+          ],
+          "wilcoxon_p": 0.5123610631887398
+        },
+        "priority": {
+          "mean_difference": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 2243.6939999999995,
+          "bootstrap_ci95": [
+            1597.9804499999998,
+            2880.8939
+          ],
+          "wilcoxon_p": 9.772863407420118e-09
+        }
+      },
+      "ranking": [
+        "nearest",
+        "priority",
+        "optimizer",
+        "learned"
+      ]
+    },
+    "outage": {
+      "paired_runs": 50,
+      "mean_harm": {
+        "nearest": 43100.21,
+        "priority": 43487.434,
+        "optimizer": 43476.852,
+        "learned": 42698.39600000001
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": -376.6420000000003,
+          "bootstrap_ci95": [
+            -1445.2068500000007,
+            727.42535
+          ],
+          "wilcoxon_p": 0.4680472953712289
+        },
+        "priority": {
+          "mean_difference": 10.582000000000043,
+          "bootstrap_ci95": [
+            0.0,
+            31.74600000000013
+          ],
+          "wilcoxon_p": 0.31731050786291415
+        },
+        "learned": {
+          "mean_difference": -778.4559999999993,
+          "bootstrap_ci95": [
+            -1721.3569499999994,
+            191.65830000000105
+          ],
+          "wilcoxon_p": 0.06930163067169381
+        }
+      },
+      "ranking": [
+        "learned",
+        "nearest",
+        "optimizer",
+        "priority"
+      ]
+    }
+  },
+  "national": {
+    "flood": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 1023873.7633333334,
+        "priority": 971856.4033333332,
+        "optimizer": 971318.3033333332,
+        "learned": 2223133.8466666667
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 52555.46000000001,
+          "bootstrap_ci95": [
+            28141.41333333334,
+            75738.74516666669
+          ],
+          "wilcoxon_p": 0.00016989745199680328
+        },
+        "priority": {
+          "mean_difference": 538.1,
+          "bootstrap_ci95": [
+            0.0,
+            1357.0333333333333
+          ],
+          "wilcoxon_p": 0.17971249487899976
+        },
+        "learned": {
+          "mean_difference": 1251815.5433333332,
+          "bootstrap_ci95": [
+            1206060.2565277778,
+            1294493.8694444443
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "landslide": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 23679.06,
+        "priority": 23603.183333333334,
+        "optimizer": 23603.183333333334,
+        "learned": 232257.74333333332
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 75.87666666666664,
+          "bootstrap_ci95": [
+            -92.47000000000007,
+            320.1
+          ],
+          "wilcoxon_p": 0.6547208460185769
+        },
+        "priority": {
+          "mean_difference": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 208654.56,
+          "bootstrap_ci95": [
+            199179.38549999997,
+            217012.81791666674
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "priority",
+        "optimizer",
+        "nearest",
+        "learned"
+      ]
+    },
+    "quake": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 155719.16666666666,
+        "priority": 146060.90666666668,
+        "optimizer": 138754.51333333334,
+        "learned": 578068.2733333333
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 16964.653333333332,
+          "bootstrap_ci95": [
+            980.6967499999969,
+            29785.759666666672
+          ],
+          "wilcoxon_p": 0.0007978975772857666
+        },
+        "priority": {
+          "mean_difference": 7306.3933333333325,
+          "bootstrap_ci95": [
+            -2036.7698333333344,
+            18435.014249999997
+          ],
+          "wilcoxon_p": 0.32714387454989213
+        },
+        "learned": {
+          "mean_difference": 439313.76,
+          "bootstrap_ci95": [
+            423832.68136111106,
+            454471.43330555555
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "monsoon": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 1064021.386666667,
+        "priority": 1007907.4933333335,
+        "optimizer": 1007279.4600000002,
+        "learned": 2445550.566666667
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 56741.92666666665,
+          "bootstrap_ci95": [
+            32189.314083333316,
+            81781.08075000001
+          ],
+          "wilcoxon_p": 0.0002562887966632843
+        },
+        "priority": {
+          "mean_difference": 628.0333333333333,
+          "bootstrap_ci95": [
+            0.0,
+            1598.6666666666667
+          ],
+          "wilcoxon_p": 0.17971249487899976
+        },
+        "learned": {
+          "mean_difference": 1438271.1066666672,
+          "bootstrap_ci95": [
+            1397491.7355555557,
+            1476056.531638889
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "cascade": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 273205.3033333333,
+        "priority": 249216.97000000003,
+        "optimizer": 249028.67666666667,
+        "learned": 797520.0033333334
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 24176.62666666666,
+          "bootstrap_ci95": [
+            -7584.449666666664,
+            49551.36116666668
+          ],
+          "wilcoxon_p": 0.007612137123942375
+        },
+        "priority": {
+          "mean_difference": 188.29333333333585,
+          "bootstrap_ci95": [
+            -10576.233166666665,
+            12130.226416666676
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 548491.3266666667,
+          "bootstrap_ci95": [
+            515547.19330555556,
+            580274.8422499999
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "depot": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 1403362.21,
+        "priority": 1266993.5033333332,
+        "optimizer": 1266790.7033333331,
+        "learned": 2288295.126666667
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 136571.50666666665,
+          "bootstrap_ci95": [
+            106996.67216666666,
+            167681.6715
+          ],
+          "wilcoxon_p": 3.725290298461914e-09
+        },
+        "priority": {
+          "mean_difference": 202.8,
+          "bootstrap_ci95": [
+            0.0,
+            608.4
+          ],
+          "wilcoxon_p": 0.31731050786291415
+        },
+        "learned": {
+          "mean_difference": 1021504.4233333336,
+          "bootstrap_ci95": [
+            982138.1437222221,
+            1061556.1490555557
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "optimizer",
+        "priority",
+        "nearest",
+        "learned"
+      ]
+    },
+    "blockage": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 1373484.1266666665,
+        "priority": 1267760.5166666666,
+        "optimizer": 1267760.5166666666,
+        "learned": 2314566.2755555557
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 105723.61000000002,
+          "bootstrap_ci95": [
+            77624.63991666667,
+            135435.98849999998
+          ],
+          "wilcoxon_p": 3.5390257835388184e-08
+        },
+        "priority": {
+          "mean_difference": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 1046805.7588888889,
+          "bootstrap_ci95": [
+            994824.646,
+            1095293.1288888888
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "priority",
+        "optimizer",
+        "nearest",
+        "learned"
+      ]
+    },
+    "shortage": {
+      "paired_runs": 30,
+      "mean_harm": {
+        "nearest": 1854010.1766666665,
+        "priority": 1698903.41,
+        "optimizer": 1698903.41,
+        "learned": 2396278.3333333335
+      },
+      "versus_optimizer": {
+        "nearest": {
+          "mean_difference": 155106.76666666666,
+          "bootstrap_ci95": [
+            124558.23583333334,
+            186367.62333333335
+          ],
+          "wilcoxon_p": 1.30385160446167e-08
+        },
+        "priority": {
+          "mean_difference": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "wilcoxon_p": 1.0
+        },
+        "learned": {
+          "mean_difference": 697374.9233333332,
+          "bootstrap_ci95": [
+            666744.923388889,
+            728911.7762777779
+          ],
+          "wilcoxon_p": 1.862645149230957e-09
+        }
+      },
+      "ranking": [
+        "priority",
+        "optimizer",
+        "nearest",
+        "learned"
+      ]
+    }
+  }
+}
