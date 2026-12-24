@@ -166,6 +166,7 @@ function setMapOptions() {
 
 async function switchPage(mode) {
   if (mode === page) return;
+  if (page === "sovereign") openSovereign.pause();
   if(pointer)cancelDrag();
   if(page==="inference") stopReplay();
   playState(false);

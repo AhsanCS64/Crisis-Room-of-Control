@@ -1,4 +1,5 @@
 """Sovereign Defense uses fictional sectors and dimensionless simulation values."""
+from copy import copy
 from dataclasses import dataclass, field
 from itertools import product
 from pathlib import Path
@@ -48,6 +49,24 @@ class Scenario:
             if self.profile == "escalating" else 1 for turn in range(ROUNDS)
         ]
 
+    def with_wave(self, wave):
+        """Stage an edited round. A failed preview or confirmation cannot alter the run."""
+        if not isinstance(wave, dict):
+            raise ValueError("Choose a valid wave.")
+        air, ground, directions = (wave.get(key) for key in ("air", "ground", "directions"))
+        for row, limit in ((air, 5), (ground, 3)):
+            if (not isinstance(row, list) or len(row) != len(SECTORS)
+                    or any(type(n) is not int or not 0 <= n <= limit for n in row)):
+                raise ValueError("Use 0–5 air and 0–3 ground loads per sector.")
+        if (not isinstance(directions, list) or len(directions) != len(SECTORS)
+                or any(d not in ("N", "NE", "E", "SE", "S", "SW", "W", "NW") for d in directions)):
+            raise ValueError("Choose an approach direction for each sector.")
+        staged = copy(self)
+        staged.waves = self.waves.copy()
+        staged.waves[self.turn] = (air.copy(), ground.copy())
+        staged.history = self.history.copy()
+        return staged
+
     def orders(self, raw):
         if not isinstance(raw, list) or len(raw) != 3:
             raise ValueError("Enter allocations for all three sectors.")
@@ -63,18 +82,23 @@ class Scenario:
         ground_overflow = [max(0, threat - guard) for threat,guard in zip(ground,support)]
         return air_overflow, ground_overflow
 
-    def advance(self, raw, source):
+    def outcome(self, raw):
+        """Resolve this wave without changing the scenario or its history."""
         if self.turn >= ROUNDS:
             raise ValueError("The simulation is complete.")
         orders = self.orders(raw)
         air, ground = self.assess(orders)
         impact = self.impacts[self.turn]
         damage = [2*impact*a + 2*g for a,g in zip(air,ground)]
-        self.disruption = [old + new for old,new in zip(self.disruption,damage)]
-        self.inventory -= sum(orders[0])
+        return dict(turn=self.turn+1, impact=impact, orders=orders,
+                    airOverflow=air, groundOverflow=ground, disruption=damage)
+
+    def advance(self, raw, source):
+        result = self.outcome(raw)
+        self.disruption = [old + new for old, new in zip(self.disruption, result["disruption"])]
+        self.inventory -= sum(result["orders"][0])
         self.turn += 1
-        self.history.append(dict(turn=self.turn, source=source, impact=impact, orders=orders,
-                                 airOverflow=air, groundOverflow=ground, disruption=damage))
+        self.history.append(dict(source=source, **result))
 
     def view(self):
         air, ground = self.waves[self.turn] if self.turn < ROUNDS else ([0]*3,[0]*3)

@@ -4,7 +4,15 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 ## Sovereign Defense
 
-The fictional simulation runs Joint PPO from `artifacts/sovereign-ppo.npz` using NumPy. In **Defense**, choose **Preview PPO allocation** to review and edit the policy's proposal, or **Run one round with PPO** to apply it. **Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
+Open **Defense** and select **Play PPO** to watch a ten-round scenario on the district map of Bangladesh. Select a sector to focus on it, drag to pan, or use the map controls to zoom. Pause, change speed, or use **Step** for a single round. Each round lasts six seconds at 1×, plus model processing time.
+
+The display groups the 64 districts into three fictional sectors by their north-to-south position. Each numbered marker represents a sector total. The red chevron shows air load and the blue aircraft shows fighter readiness on a patrol loop. Ground pressure and support stay in their sector. Fighters return and support resets each round. Interceptors are spent when the response begins, including any excess allocation. Remaining loads become overflow, adding twice the air impact per airborne unit and two disruption points per ground unit. Joint PPO uses the current loads, inventory, readiness and impact profile to choose allocations from `artifacts/sovereign-ppo.npz`.
+
+Select **Edit round** to pause and revise the current wave. Select any sector on the map or in the menu, change incoming counts and approach direction, and divide available resources with the + and − controls. To place resources directly, pick **Add fighter**, **Add interceptor**, or **Add support** under **Map click** and select a district or sector label.
+
+**Clear orders** frees all allocations. **Use PPO** recalculates all three sectors for the edited counts. **Run round** plays the edited round once. **Cancel** returns to the paused position. Direction controls the visual approach only. The model observes counts and readiness. The run export includes edited waves.
+
+**Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
 
 Train a new actor using the project's PyTorch dependency.
 

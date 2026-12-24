@@ -284,6 +284,10 @@ def execute(item, runs, people):
         profile = data.get("profile", "escalating")
         if profile not in PROFILES:
             raise ValueError("Choose a scenario profile.")
+        if action == "map":
+            from geography import load_map
+            _, points, _, shapes, _ = load_map("national")
+            return {"value": {"points": points, "shapes": shapes}}
         if action == "study":
             seed = int(data["seed"])
             count = int(data.get("count",5))
@@ -302,17 +306,27 @@ def execute(item, runs, people):
         sim = runs.get("sovereign")
         if sim is None or sim.turn >= ROUNDS or data["turn"] != sim.turn:
             raise ValueError("The scenario has advanced or ended. Start a new scenario if needed.")
+        wave = data.get("wave")
+        if wave is not None:
+            sim = sim.with_wave(wave)
         if action in ("recommend", "auto"):
             model = load_ppo_model()
             orders = ppo_orders(sim, model)
             if action == "recommend":
-                return {"value": dict(orders=orders, steps=int(model["training_steps"]),
+                return {"value": dict(sim.outcome(orders), steps=int(model["training_steps"]),
                                       checkpointStep=int(model["checkpoint_steps"]), gpu=str(model["gpu"]))}
+            if data.get("orders") is not None and orders != data["orders"]:
+                raise ValueError("The PPO allocation changed. Preview the round again.")
+        elif action == "preview":
+            return {"value": sim.outcome(data["orders"])}
         elif action == "advance":
             orders = data["orders"]
         else:
             raise ValueError("Unknown Sovereign Defense action.")
         sim.advance(orders, action)
+        if wave is not None:
+            sim.history[-1]["wave"] = wave
+            runs["sovereign"] = sim
         return {"value": sim.view()}
     if name == "policies":
         try:
