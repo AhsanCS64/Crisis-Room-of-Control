@@ -80,7 +80,8 @@ const openSovereign = (() => {
       if (!finished) {
         const load = el("span","sd-load");
         load.append(el("span","","Air "+sector.air),el("span","","Ground "+sector.ground));
-        load.append(el("small","",covered ? (resolved?"Overflow":"Remaining") : "From "+sector.direction));
+        const weight = sector.airWeight ? " · "+sector.airWeight+"× exposure" : "";
+        load.append(el("small","",covered ? (resolved?"Overflow":"Remaining") : "From "+sector.direction+weight));
         card.append(load);
         if (hasPlan) {
           const {fighters,interceptors,support} = sector;
@@ -172,21 +173,21 @@ const openSovereign = (() => {
     direction.disabled = busy;
     direction.onchange = () => {
       draft.wave.directions[i] = direction.value;
-      paint(true);
+      showEditor();
     };
     bearing.append(direction);
     fields.append(bearing);
     const limits = [Math.min(4,scenario.inventory),scenario.fighters,scenario.ground];
     labels.forEach((label,row)=>adjust(label,draft.orders[row],limits[row],row));
     $("#sd-edit-note").textContent = draft.usePPO ? "PPO proposal for all three sectors. Edit any count to take control." :
-      "Direction changes the animation. Run round starts this wave from the beginning.";
+      "Air exposure for "+draft.wave.directions[i]+" is "+scenario.exposures[i][compass.indexOf(draft.wave.directions[i])]+"×. Run round starts this wave from the beginning.";
     paint(true);
   }
   $("#sd-edit").onclick = () => {
     pause();
     const wave = editedWave || {
       air:scenario.sectors.map(s=>s.air),ground:scenario.sectors.map(s=>s.ground),
-      directions:scenario.sectors.map((_,i)=>defaultBearing(scenario,i))
+      directions:scenario.directions
     };
     const orders = (manual || proposal)?.orders || labels.map(()=>[0,0,0]);
     draft = structuredClone({wave,orders,usePPO:false});

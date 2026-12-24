@@ -6,11 +6,11 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 Open **Defense** and select **Play PPO** to watch a ten-round scenario on the district map of Bangladesh. Select a sector to focus on it, drag to pan, or use the map controls to zoom. Pause, change speed, or use **Step** for a single round. Each round lasts six seconds at 1×, plus model processing time.
 
-The display groups the 64 districts into three fictional sectors by their north-to-south position. Each numbered marker represents a sector total. The red chevron shows air load and the blue aircraft shows fighter readiness on a patrol loop. Ground pressure and support stay in their sector. Fighters return and support resets each round. Interceptors are spent when the response begins, including any excess allocation. Remaining loads become overflow, adding twice the air impact per airborne unit and two disruption points per ground unit. Joint PPO uses the current loads, inventory, readiness and impact profile to choose allocations from `artifacts/sovereign-ppo.npz`.
+The display groups the 64 districts into three fictional sectors by their north-to-south position. Each numbered marker represents a sector total. The red chevron shows air load and the blue aircraft shows fighter readiness on a patrol loop. Ground pressure and support stay in their sector. Fighters return and support resets each round. Interceptors are spent when the response begins, including any excess allocation. Remaining loads become overflow. Each airborne unit adds twice the scenario impact times the synthetic exposure for its direction. Ground overflow adds two points per unit. Joint PPO uses the current loads, inventory, readiness and impact profile to choose allocations from `artifacts/sovereign-ppo-directional.npz`.
 
 Select **Edit round** to pause and revise the current wave. Select any sector on the map or in the menu, change incoming counts and approach direction, and divide available resources with the + and − controls. To place resources directly, pick **Add fighter**, **Add interceptor**, or **Add support** under **Map click** and select a district or sector label.
 
-**Clear orders** frees all allocations. **Use PPO** recalculates all three sectors for the edited counts. **Run round** plays the edited round once. **Cancel** returns to the paused position. Direction controls the visual approach only. The model observes counts and readiness. The run export includes edited waves.
+**Clear orders** frees all allocations. **Use PPO** recalculates all three sectors for the edited counts. **Run round** plays the edited round once. **Cancel** returns to the paused position. Direction selects a synthetic sector exposure for the current wave. The updated policy observes both direction and exposure along with counts and readiness. The district map provides visual context. The run export includes edited waves.
 
 **Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
 
@@ -22,7 +22,7 @@ python train_sovereign_ppo.py
 
 In a Kaggle notebook with a GPU accelerator, add `--device cuda` to the command.
 
-The trainer samples complete scenarios across all resource tiers and impact profiles. It uses seeds 60000–69999 for rollouts and 71000–71159 to select the actor with the lowest mean validation disruption. The default export is `artifacts/sovereign-ppo-trained.npz`. To replace the actor used by the app, run the trainer with `--output artifacts/sovereign-ppo.npz`. The exported actor works with preview, autoplay, and the live benchmark.
+The trainer samples complete scenarios across all resource tiers and impact profiles. It uses seeds 60000–69999 for rollouts and 71000–71159 to select the actor with the lowest mean validation disruption. The default export is `artifacts/sovereign-ppo-trained.npz`. To install a direction-aware checkpoint, save it as `artifacts/sovereign-ppo-directional.npz`. The app falls back to the original checkpoint when that file is absent. The exported actor works with preview, autoplay, and the live benchmark.
 
 ## Deploy
 
