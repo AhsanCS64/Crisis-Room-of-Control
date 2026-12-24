@@ -285,10 +285,14 @@ def execute(item, runs, people):
         if profile not in PROFILES:
             raise ValueError("Choose a scenario profile.")
         if action == "live":
-            from sovereign import LIVE_EXPOSURES, SECTORS, LivePosition
+            from sovereign import LIVE_EXPOSURES, LIVE_MODEL, SECTORS, LivePosition, live_features, load_live_model
             if "wave" not in data:
                 return {"value": dict(names=SECTORS, exposure=LIVE_EXPOSURES, stock=TIERS["standard"])}
             position = LivePosition(data["wave"], data["ready"])
+            if LIVE_MODEL.is_file() and "arrivals" in data:
+                features = live_features(position, data["arrivals"], data["cooldowns"])
+                orders = ppo_orders(position, load_live_model(), features)
+                return {"value": {"orders": orders, "timed": True}}
             return {"value": {"orders": ppo_orders(position, load_ppo_model())}}
         if action == "map":
             from geography import load_map
