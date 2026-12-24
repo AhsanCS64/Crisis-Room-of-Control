@@ -59,7 +59,7 @@ body:has(#sovereign:not([hidden])){grid-template-columns:minmax(0,1fr)}
 .sd-name strong{font-size:16px;color:var(--text)}
 .sd-name strong:before{background:#2dbac5}
 .sd-zone:nth-child(2) strong:before{background:#54be86}
-.sd-zone:nth-child(3) strong:before{background:#eab14b}
+.sd-zone:nth-child(3) strong:before{background:#DC143C}
 .sd-name b{font-size:13px;color:var(--accent);font-weight:650}
 .sd-name .sd-loss{color:var(--gold)}
 .sd-calc{display:flex;gap:4px;font-size:clamp(13px,1vw,17px);font-weight:500;color:var(--muted)}
@@ -191,4 +191,95 @@ body:has(#sovereign:not([hidden])){grid-template-columns:minmax(0,1fr)}
 @media(min-width:981px) and (max-width:1250px){
   .sd-playback:has(#sd-replay:not([hidden])) button{font-size:12px;padding-inline:7px}
   .sd-playback:has(#sd-replay:not([hidden])){gap:4px;padding-inline:7px}
+}
+
+/* Live board */
+.sl-switch,.sl-score,.sl-direction,.sl-score>div,.sl-tray,.sl-piece,#sl-events>div,.sl-ghost{display:flex;align-items:center}
+.sl-switch{gap:3px;background:var(--soft);border:1px solid var(--edge);border-radius:10px;padding:3px}
+.sl-switch button{background:none;border-color:transparent;min-height:32px;padding-inline:12px}
+.sl-switch [aria-pressed=true]{color:var(--accent);background:var(--panel);border-color:var(--line);box-shadow:0 2px 4px #12386813}
+#sd-demo .sd-head{justify-content:end}
+#sl-map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#sl-map:active,.sl-piece:active{cursor:grabbing}
+#sl-field{min-height:clamp(380px,calc(100dvh - 318px),890px)}
+.sl-score{justify-content:space-around;padding:12px 5px}
+.sl-score>div{flex-direction:column;gap:2px;font-size:12px;color:var(--muted);font-weight:550}
+.sl-score strong{font:700 23px var(--sans);color:var(--text)}
+#sl-stops,#sl-saved{color:var(--mint)}
+#sl-leaks,#sl-score{color:var(--gold)}
+#sl-tip{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);pointer-events:none;font-weight:550;background:#071a2def;color:#f4f8ff;font-size:13px;text-align:center;border-radius:9px;padding:9px 13px;max-width:96%;width:max-content}
+#sl-state{display:flex;align-items:center;gap:7px}
+#sl-state:before{content:"";background:#4ae8ba;width:8px;height:8px;border-radius:50%}
+#sl-clock{font:600 13px var(--mono);border-left:1px solid #ffffff3d;padding-left:10px}
+#sl-present{margin-left:auto}
+#sl-remove[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.sl-tray{flex-direction:column;align-items:stretch;gap:12px;padding:var(--pad)}
+.sl-tray .sl-switch button{min-height:28px;padding-inline:8px;font-size:12px}
+#sl-selection{font-weight:600;color:var(--accent)}
+.sl-pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sl-piece{gap:4px;flex-direction:column;cursor:grab;touch-action:none;user-select:none;background:var(--soft);padding:9px 0;min-width:0}
+.sl-piece svg{height:26px;width:26px;color:var(--gold)}
+.sl-piece strong{font-size:13px}
+.sl-piece small,.sl-direction small{font-size:12px;color:var(--muted);font-weight:500}
+#sl-resources svg{color:var(--accent)}
+.sl-piece[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+.sl-direction{justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sl-direction label{flex-direction:row;align-items:center;font-size:12px}
+.sl-direction select{height:32px;padding:0 6px}
+.sl-direction small{text-align:right}
+#sl-plan,.sl-info p,#sl-events{font-size:13px;line-height:1.45;color:var(--secondary)}
+#sl-plan{padding:10px 12px;background:var(--tint);border-radius:9px;min-height:58px}
+.sl-activity{display:flex;flex-direction:column;flex:1;min-height:120px;gap:6px}
+#sl-export{min-height:28px;font-size:12px;padding-inline:10px}
+#sl-events{overflow:auto;flex:1;height:0;flex-basis:0}
+#sl-events>div{flex-direction:column;align-items:start;border-left:3px solid var(--mint);padding:3px 8px;margin-bottom:8px}
+#sl-events>.missed{border-color:var(--gold)}
+.sl-info{margin-top:var(--gap);padding:var(--pad)}
+.sl-info summary{cursor:pointer;font-weight:600}
+.sl-info p{margin-top:10px;max-width:100ch}
+.sl-ghost{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;gap:7px;border-radius:8px;background:#071a2dee;color:#ffbc81;font:650 13px var(--sans);padding:7px 10px;box-shadow:0 3px 12px #0004}
+.sl-ghost.defense{color:#83e5ff}
+.sl-ghost svg{width:23px;height:23px}
+#sd-live.sl-presenting{position:fixed;inset:0;z-index:20;background:var(--bg);padding:12px;overflow:auto}
+.sl-presenting .sd-workspace{min-height:calc(100dvh - 24px)}
+.sl-presenting .sl-info{display:none}
+@media(max-height:820px),(max-width:1160px){
+  .sl-tray{gap:8px;padding:12px}
+  .sl-piece{padding-block:6px;gap:2px}
+  .sl-piece svg{height:22px}
+  .sl-direction{padding-bottom:7px}
+  .sl-score{padding-block:8px}
+  .sl-score strong{font-size:20px}
+  #sl-field{min-height:clamp(340px,calc(100dvh - 276px),600px)}
+  #sl-plan{padding:7px 9px;font-size:12px;min-height:49px}
+  .sl-activity{min-height:99px}
+}
+@media(min-width:770px) and (max-width:980px){
+  #sd-live .sd-workspace{grid-template-columns:minmax(0,1fr) 285px}
+  .sl-piece strong{font-size:11px}
+}
+@media(max-width:769px){
+  #sl-field{min-height:clamp(310px,42dvh,470px)}
+  .sl-score>div{font-size:10px}
+  .sl-score strong{font-size:17px}
+  .sl-tray{gap:8px}
+  .sl-activity{min-height:160px}
+  #sl-tip{font-size:11px;padding:6px}
+  #sd-live .sd-playback{gap:4px;padding:6px;justify-content:center}
+  #sd-live .sd-playback>*{padding:0 6px;font-size:11px}
+  .sl-direction label{font-size:11px}
+}
+
+
+#sd-demo .sd-head{margin-bottom:10px}
+#sd-demo:not([hidden]) .sd-terrain{min-height:clamp(330px,calc(100dvh - 434px),800px)}
+#sd-live.sl-presenting .sl-piece{padding-block:12px;gap:5px}
+.sl-presenting .sl-piece svg{height:28px;width:28px}
+.sl-presenting #sl-events,.sl-presenting #sl-plan{font-size:14px}
+@media(max-height:840px){
+  #sd-demo:not([hidden]) .sd-terrain{min-height:clamp(326px,calc(100dvh - 368px),600px)}
+}
+@media(max-width:769px){
+  #sd-demo:not([hidden]) .sd-terrain{min-height:420px}
+  #sd-live.sl-presenting .sl-piece{padding-block:5px;gap:2px}
 }

@@ -24,6 +24,7 @@
   <script defer src="console.js"></script>
   <link rel="stylesheet" href="sovereign.css">
   <script defer src="sovereign-map.js"></script>
+  <script defer src="sovereign-live.js"></script>
   <script defer src="sovereign.js"></script>
 </head>
 <body>
@@ -258,6 +259,65 @@
     <section id="sovereign" hidden>
       <div class="sd-head">
         <div><h1>Sovereign Defense</h1><p class="sd-muted">Bangladesh · 3 fictional sectors · Minimize disruption</p></div>
+        <div class="sl-switch" aria-label="Simulation mode">
+          <button id="sl-tab" aria-pressed="true">Live sandbox</button>
+          <button id="sd-tab" aria-pressed="false">Guided rounds</button>
+        </div>
+      </div>
+      <section id="sd-live">
+        <div class="sd-workspace">
+          <section class="panel sd-view">
+            <div class="sl-score">
+              <div>Incoming<strong id="sl-count">0</strong></div>
+              <div>Stopped<strong id="sl-stops">0</strong></div>
+              <div>Through<strong id="sl-leaks">0</strong></div>
+              <div>Disruption<strong id="sl-score">0</strong></div>
+              <div>Avoided<strong id="sl-saved">0</strong></div>
+            </div>
+            <div class="sd-terrain" id="sl-field">
+              <canvas id="sl-map" aria-label="Drop pieces onto the Bangladesh map or a sector card"></canvas>
+              <div class="sd-overlay"><span id="sl-state">Loading</span><span id="sl-clock">00:00</span></div>
+              <div class="sd-zoom">
+                <button id="sl-in" aria-label="Zoom in">+</button>
+                <button id="sl-out" aria-label="Zoom out">−</button>
+                <button id="sl-fit" aria-label="Fit map"><i data-icon="expand"></i></button>
+              </div>
+              <div id="sl-tip" role="status"></div>
+            </div>
+            <div class="sd-playback">
+              <button id="sl-pause" class="primary">Pause</button>
+              <select id="sl-speed" aria-label="Live speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+              <button id="sl-remove">Erase</button>
+              <button id="sl-reset">Reset</button>
+              <button id="sl-present">Present</button>
+            </div>
+          </section>
+          <aside class="panel sl-tray">
+            <div class="sd-title"><h2>Drag onto the map</h2><span id="sl-selection">Attack</span></div>
+            <div class="sl-pieces" id="sl-attacks"></div>
+            <div class="sl-direction">
+              <label>Air approach from<select id="sl-bearing"></select></label>
+              <small id="sl-direction-note">Applies to new air units</small>
+            </div>
+            <div class="sd-title"><h2>Defense</h2>
+              <div class="sl-switch"><button id="sl-ppo" aria-pressed="true">PPO</button><button id="sl-manual" aria-pressed="false">Manual</button></div>
+            </div>
+            <div class="sl-pieces" id="sl-resources"></div>
+            <div id="sl-plan"></div>
+            <section class="sl-activity">
+              <div class="sd-title"><h2>Live events</h2><button id="sl-export" disabled>Export</button></div>
+              <div id="sl-events" role="log"></div>
+            </section>
+          </aside>
+        </div>
+        <details class="sl-info panel"><summary>How live scoring and PPO work</summary>
+          <p>Drag a plane, missile or ground unit onto a sector. You can also select a piece, then tap the map. Move a piece before it arrives or choose Erase and tap it. Pause to build a larger test. A sector holds up to five air and three ground units. Air units in a sector share one approach direction. Select the sector to change it.</p>
+          <p>Planes and missiles each count as one air unit. Each missed air unit costs 2 × its sector’s fictional exposure for that direction. A ground unit costs 2. Drop a defense piece to take manual control. A fighter or interceptor can stop one air unit and a support unit can stop one ground unit. Fighters and support return after six simulation seconds. Interceptors are consumed. You can place up to four at once. Reset restores the stock. Selecting PPO releases manual placements. The map shows PPO assignments matched to incoming units. Extra capacity stays idle.</p>
+          <p>The trained PPO actor sees the current sector counts, directions, exposure and available resources. It uses a rolling first-round observation with uniform impact. The live timer and cooldowns are game rules added to the original turn-based model. Points exposed compare current assignments as if every active unit arrived together. Actual outcomes use the resources available at each arrival. Map positions are visual. The policy only sees three fictional sectors.</p>
+        </details>
+      </section>
+      <section id="sd-demo" hidden>
+      <div class="sd-head">
         <form id="sd-setup">
           <label>Resources<select id="sd-tier"><option value="lean">Lean</option><option value="standard" selected>Standard</option><option value="reinforced">Reinforced</option></select></label>
           <label>Impact profile<select id="sd-profile"><option value="escalating">Escalating impact</option><option value="uniform">Uniform impact</option></select></label>
@@ -331,6 +391,7 @@
           <button>Compare policies</button>
         </form>
         <div id="sd-study-output"></div>
+      </section>
       </section>
     </section>
     <section id="results" hidden>

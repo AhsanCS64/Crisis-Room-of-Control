@@ -5,6 +5,27 @@ from runtime import execute
 
 
 class SovereignPPOTests(TestCase):
+    def test_live_policy_only_sees_current_board(self):
+        from sovereign import Scenario, load_ppo_model, ppo_orders
+
+        runs = {}
+        def live(**fields):
+            return execute(dict(path="/api/sovereign", data=dict(action="live", **fields)), runs, [])["value"]
+
+        config = live()
+        wave = dict(air=[3, 1, 2], ground=[1, 2, 2], directions=["N", "E", "SW"])
+        current = Scenario(44, "standard", "uniform").with_wave(wave)
+        current.exposures[0] = config["exposure"]
+        result = live(wave=wave, ready=list(config["stock"]))
+        self.assertEqual(result, {"orders": ppo_orders(current, load_ppo_model())})
+        self.assertEqual(live(wave=wave, ready=[0, 0, 0])["orders"], [[0]*3]*3)
+        self.assertEqual(runs, {})
+        for invalid in ([14, 3, 3], [0, -1, 2], [True, 2, 1]):
+            with self.assertRaises(ValueError):
+                live(wave=wave, ready=invalid)
+        with self.assertRaises(ValueError):
+            live(wave=dict(wave, air=[6, 0, 0]), ready=[1, 2, 3])
+
     def test_district_overlay_is_independent_of_playback(self):
         runs = {}
         start = {"action": "start", "seed": 44, "tier": "standard"}

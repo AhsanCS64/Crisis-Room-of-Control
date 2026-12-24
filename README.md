@@ -4,7 +4,19 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 ## Sovereign Defense
 
-Open **Defense** and select **Present** to fill the workspace with the map and round explanation. Press **Esc** to exit. Select **Next phase** to walk through incoming units, allocation, coverage and score. The score stays on screen until you select **Next round**. **One round** plays to the next score. **Autoplay** runs all ten rounds at 15 seconds per round at 1×, plus model processing time.
+### Live sandbox
+
+Open **Defense** to start with an empty map. Drag a plane, missile or ground unit onto a district or a sector card. The countdown begins on release. Pause to set up a larger test, move a unit between sectors, change the selected sector’s approach direction or erase a piece. Touch users can also select a piece and tap a sector.
+
+The PPO actor receives the current counts, shared resource availability, bearings and fictional exposure. The live endpoint returns allocations only. The client checks coverage again at each arrival. Blue badges show matching defenses and an exclamation mark identifies an uncovered unit. **Points exposed** is a snapshot assuming all current units arrive together. The score and event log record actual arrivals. Export saves the event log as JSON.
+
+Try a manual defense by dragging a fighter onto a sector during a countdown. Placing a defender switches to manual control. The panel compares your current coverage with PPO on the same board. Selecting **PPO** releases manual placements. Fighters and support return six simulation seconds after use. Interceptors are consumed. **Reset** clears the board and restores the initial stock.
+
+The live sandbox reuses the turn-based checkpoint with uniform impact and a rolling first-round observation. The policy sees one aggregate air count per sector. Planes and missiles have distinct game timers. Their map positions are visual within each sector. The actor was trained on rounds and has no timer inputs. For repeatable policy evaluation use the guided benchmark.
+
+### Guided rounds
+
+Select **Guided rounds** and **Present** to fill the workspace with the map and round explanation. Press **Esc** to exit. Select **Next phase** to walk through incoming units, allocation, coverage and score. The score stays on screen until you select **Next round**. **One round** plays to the next score. **Autoplay** runs all ten rounds at 15 seconds per round at 1×, plus model processing time.
 
 ### Demonstrate the first round
 
