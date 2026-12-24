@@ -257,7 +257,7 @@
 
     <section id="sovereign" hidden>
       <div class="sd-head">
-        <div><h1>Sovereign Defense</h1><p class="sd-muted">Bangladesh &middot; 64 districts &middot; 3 simulated sectors</p></div>
+        <div><h1>Sovereign Defense</h1><p class="sd-muted">Bangladesh · 3 fictional sectors · Minimize disruption</p></div>
         <form id="sd-setup">
           <label>Resources<select id="sd-tier"><option value="lean">Lean</option><option value="standard" selected>Standard</option><option value="reinforced">Reinforced</option></select></label>
           <label>Impact profile<select id="sd-profile"><option value="escalating">Escalating impact</option><option value="uniform">Uniform impact</option></select></label>
@@ -268,6 +268,9 @@
       <p id="sd-status" role="alert"></p>
       <div class="sd-workspace">
         <section class="panel sd-view">
+          <div id="sd-stages" aria-label="Round progress">
+            <span>Incoming</span><span>Allocation</span><span>Coverage</span><span>Score</span>
+          </div>
           <div class="sd-terrain">
             <canvas id="sd-map" aria-label="Bangladesh district map with three simulated sectors. Select a sector to zoom in or drag to pan."></canvas>
             <div class="sd-overlay"><span id="sd-state">Loading</span><span id="sd-round"></span></div>
@@ -276,16 +279,19 @@
               <button id="sd-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
               <button id="sd-fit" aria-label="Show all sectors" title="Show all sectors"><i data-icon="expand"></i></button>
             </div>
-            <div class="sd-legend"><span>Air load</span><span>Ground</span><span>Fighters</span><span>Interceptors</span><span>Support</span></div>
+            <div class="sd-legend" id="sd-key"></div>
           </div>
           <div class="sd-progress"><div id="sd-elapsed"></div></div>
+          <div id="sd-story" role="status"></div>
           <div class="sd-playback">
-            <button class="primary" id="sd-play" disabled>Play PPO</button>
-            <button id="sd-step" disabled title="Run one round with PPO"><i data-icon="step-forward"></i>Step</button>
+            <button class="primary" id="sd-next" disabled>Next phase</button>
+            <button id="sd-play" disabled>Autoplay</button>
+            <button id="sd-step" disabled title="Play one round and hold the score">One round</button>
             <button id="sd-restart" aria-label="Restart scenario" title="Restart scenario"><i data-icon="rotate-ccw"></i></button>
             <select id="sd-speed" aria-label="Simulation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
             <button id="sd-edit" disabled>Edit round</button>
-            <span id="sd-phase"></span>
+            <button id="sd-replay" hidden title="Replay this round’s coverage without spending resources">Replay effects</button>
+            <button id="sd-present" title="Toggle presentation view (Esc to exit)">Present</button>
           </div>
         </section>
         <aside class="panel sd-operations">
@@ -311,7 +317,7 @@
             </div>
             <p class="sd-muted" id="sd-edit-note" role="status"></p>
           </div>
-          <div class="sd-title"><h2>Sector status</h2><span id="sd-policy"></span></div>
+          <div class="sd-title"><h2 id="sd-title">Sector status</h2><span id="sd-policy"></span></div>
           <div id="sd-sectors"></div>
           <div id="sd-event" role="status"></div>
           <button id="sd-export" hidden>Export run</button>
