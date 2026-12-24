@@ -277,6 +277,43 @@ def execute(item, runs, people):
     name = url.path[5:]
     data = item.get("data", {})
     sim = None
+    if name == "sovereign":
+        from sovereign import (PPO_TRAIN_SEEDS, PPO_VALIDATION_SEEDS, PROFILES, ROUNDS, TIERS,
+                               Scenario, load_ppo_model, ppo_orders, study)
+        action = data["action"]
+        profile = data.get("profile", "escalating")
+        if profile not in PROFILES:
+            raise ValueError("Choose a scenario profile.")
+        if action == "study":
+            seed = int(data["seed"])
+            count = int(data.get("count",5))
+            if not 1 <= count <= 30 or not 10000 <= seed <= 1000000-count:
+                raise ValueError("Use 1–30 consecutive seeds between 10000 and 999999.")
+            used_seeds = (range(50000, 51024), PPO_TRAIN_SEEDS, PPO_VALIDATION_SEEDS)
+            if any(seed < used.stop and seed+count > used.start for used in used_seeds):
+                raise ValueError("Choose seeds outside Q-learning training and PPO training or validation ranges.")
+            return {"value": study(seed, data["tier"], profile, count)}
+        if action == "start":
+            seed = int(data["seed"])
+            if not 0 <= seed <= 999999 or data["tier"] not in TIERS:
+                raise ValueError("Choose a resource tier and a seed from 0 to 999999.")
+            runs["sovereign"] = Scenario(seed, data["tier"], profile)
+            return {"value": runs["sovereign"].view()}
+        sim = runs.get("sovereign")
+        if sim is None or sim.turn >= ROUNDS or data["turn"] != sim.turn:
+            raise ValueError("The scenario has advanced or ended. Start a new scenario if needed.")
+        if action in ("recommend", "auto"):
+            model = load_ppo_model()
+            orders = ppo_orders(sim, model)
+            if action == "recommend":
+                return {"value": dict(orders=orders, steps=int(model["training_steps"]),
+                                      checkpointStep=int(model["checkpoint_steps"]), gpu=str(model["gpu"]))}
+        elif action == "advance":
+            orders = data["orders"]
+        else:
+            raise ValueError("Unknown Sovereign Defense action.")
+        sim.advance(orders, action)
+        return {"value": sim.view()}
     if name == "policies":
         try:
             available = dispatch_available()
@@ -292,8 +329,8 @@ def execute(item, runs, people):
         sim.initial_policy = sim.dispatcher
         key = uuid4().hex
         runs[key] = sim
-        if len(runs) > 6:
-            runs.popitem(last=False)
+        if len(runs) - ("sovereign" in runs) > 6:
+            del runs[next(run_id for run_id in runs if run_id != "sovereign")]
         return {"value": dict(id=key, map=sim.map_data(), state=run_state(sim), buffered=True)}
     if name.startswith("run/"):
         _, key, command = name.split("/", 2)

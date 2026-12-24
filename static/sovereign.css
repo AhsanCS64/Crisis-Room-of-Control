@@ -1,0 +1,22 @@
+#sovereign{padding:clamp(16px,3vw,42px);max-width:1400px;margin:auto}
+.sd-head,.sd-controls,#sd-setup,#sd-study-form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.sd-head{justify-content:space-between;align-items:center;margin-bottom:16px}
+.sd-head h1{font-size:clamp(27px,4vw,42px)}
+.sd-head p,.sd-study p,.sd-muted{color:var(--muted);line-height:1.55;margin:6px 0}
+#sd-setup input,#sd-study-form input{width:128px}
+#sd-status{color:var(--red);margin:8px 0}
+.sd-cards,.sd-sectors{display:grid;gap:12px;margin:16px 0}
+.sd-cards{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.sd-sectors{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.sd-stat,.sd-sector,.sd-history,.sd-study{padding:16px}
+.sd-stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.sd-stat strong{font:650 23px var(--sans);font-variant-numeric:tabular-nums}
+.sd-sector{border-top:3px solid var(--accent)}
+.sd-sector p{margin:7px 0}
+.sd-sector label{margin-top:12px;flex-direction:row;align-items:center;justify-content:space-between}
+.sd-sector input{width:68px}
+.sd-controls{margin:14px 0}
+.sd-history,.sd-study{margin-top:18px}
+.sd-history .table-scroll,#sd-study-output .table-scroll{margin:12px 0}
+#sd-study-output{margin-top:10px}
+@media(max-width:720px){.sd-controls button{white-space:normal}.sd-sector{padding:12px}}

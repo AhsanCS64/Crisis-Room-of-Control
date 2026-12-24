@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="inference.css">
   <script defer src="inference.js"></script>
   <script defer src="console.js"></script>
+  <link rel="stylesheet" href="sovereign.css">
+  <script defer src="sovereign.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -29,6 +31,7 @@
     <nav aria-label="Workspace">
       <button class="tab selected" data-page="city" aria-label="City dispatch" aria-current="page"><i data-icon="city"></i><span>City<span class="tab-detail"> dispatch</span></span></button>
       <button class="tab" data-page="national" aria-label="National response"><i data-icon="globe"></i><span>National<span class="tab-detail"> response</span></span></button>
+      <button class="tab" data-page="sovereign" aria-label="Sovereign Defense"><i data-icon="shield"></i><span><span class="tab-detail">Sovereign </span>Defense</span></button>
       <button class="tab" data-page="vision" aria-label="Vision lab"><i data-icon="scan-eye"></i><span>Vision<span class="tab-detail"> lab</span></span></button>
       <button class="tab" data-page="inference" aria-label="Model inference"><i data-icon="brain-circuit"></i><span><span class="tab-detail">Model </span>inference</span></button>
       <button class="tab" data-page="results"><i data-icon="chart-no-axes-combined"></i><span>Results</span></button>
@@ -251,6 +254,26 @@
       </div>
     </section>
 
+    <section id="sovereign" hidden>
+      <div class="sd-head"><div><h1>Sovereign Defense</h1><p>Manage fleet readiness and limited interceptor stocks across three fictional sectors.</p></div>
+        <form id="sd-setup">
+          <label>Resources<select id="sd-tier"><option value="lean">Lean</option><option value="standard" selected>Standard</option><option value="reinforced">Reinforced</option></select></label>
+          <label>Impact profile<select id="sd-profile"><option value="escalating">Escalating impact</option><option value="uniform">Uniform impact</option></select></label>
+          <label>Scenario seed<input id="sd-seed" type="number" min="0" max="999999" value="44" required></label>
+          <button class="primary">Start scenario</button>
+        </form>
+      </div>
+      <p id="sd-status" role="status" aria-live="polite"></p>
+      <div id="sd-body"></div>
+      <section class="panel sd-study"><h2>Policy benchmark</h2><p>Compare Joint PPO, interceptor Q-learning, imitation, and priority on the same evaluation seeds at the selected tier and impact profile. Lower disruption is better.</p>
+        <form id="sd-study-form">
+          <label>First evaluation seed<input id="sd-eval-seed" type="number" min="10000" max="999999" value="14000" required></label>
+          <label>Paired seeds<input id="sd-eval-count" type="number" min="1" max="30" value="30" required></label>
+          <button>Compare policies</button>
+        </form>
+        <div id="sd-study-output"></div>
+      </section>
+    </section>
     <section id="results" hidden>
       <div class="page-heading">
         <div><h1>Results</h1><p>Compare dispatch policies and vision models on held-out data.</p></div>
