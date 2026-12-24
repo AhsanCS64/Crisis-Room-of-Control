@@ -4,11 +4,6 @@
 const waveTiming = {response:0.16, coverage:0.55, impact:0.8, ready:0.95};
 
 const compass = ["N","NE","E","SE","S","SW","W","NW"];
-function defaultBearing(state,index) {
-  // Only the display uses the direction. The policy observes per-sector counts.
-  return compass[(state.seed+state.turn*3+index*2)%compass.length];
-}
-
 function sovereignPlayback(state, plan, progress, wave) {
   const complete = state.turn === state.rounds;
   const responding = Boolean(plan) && progress >= waveTiming.response;
@@ -20,11 +15,12 @@ function sovereignPlayback(state, plan, progress, wave) {
     const [interceptors,fighters,support] = plan ? plan.orders.map(row=>row[index]) : [0,0,0];
     const incomingAir = wave?.air[index] ?? sector.air;
     const incomingGround = wave?.ground[index] ?? sector.ground;
-    const direction = wave?.directions[index] ?? defaultBearing(state,index);
+    const direction = wave?.directions[index] ?? state.directions?.[index];
+    const airWeight = direction ? state.exposures[index][compass.indexOf(direction)] : null;
     const air = covered ? plan.airOverflow[index] : incomingAir;
     const ground = covered ? plan.groundOverflow[index] : incomingGround;
     const added = resolved ? plan.disruption[index] : 0;
-    return {...sector,air,ground,direction,interceptors,fighters,support,added,
+    return {...sector,air,ground,direction,airWeight,interceptors,fighters,support,added,
       disruption:sector.disruption+added,handled:incomingAir+incomingGround-air-ground};
   });
   let phase = "Wave preview";

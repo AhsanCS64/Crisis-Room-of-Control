@@ -10,7 +10,8 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
-from sovereign import PPO_TRAIN_SEEDS, PPO_VALIDATION_SEEDS, ROUNDS, TIERS, Scenario, options, ppo_features
+from sovereign import (LEGACY_PPO_INPUTS, PPO_INPUTS, PPO_TRAIN_SEEDS, PPO_VALIDATION_SEEDS,
+                       ROUNDS, TIERS, Scenario, options, ppo_features)
 
 
 CASES = tuple((tier, profile) for tier in TIERS for profile in ("uniform", "escalating"))
@@ -26,7 +27,7 @@ class JointPolicy(nn.Module):
         patterns = torch.tensor(options(4))
         self.register_buffer("patterns", patterns)
         self.register_buffer("totals", patterns.sum(dim=1))
-        self.first = nn.Linear(11, 128)
+        self.first = nn.Linear(PPO_INPUTS, 128)
         self.second = nn.Linear(128, 128)
         self.fighter = nn.Linear(128, len(patterns))
         self.ground = nn.Linear(128, len(patterns))
@@ -37,11 +38,13 @@ class JointPolicy(nn.Module):
         self.interceptor_score = nn.Linear(96, 3)
         self.value = nn.Linear(128, 1)
 
-    def choose(self, name, hidden, limit, demand, action, greedy):
-        coverage = torch.minimum(self.patterns, demand[:, None, :]).sum(dim=-1)
+    def choose(self, name, hidden, limit, demand, weights, action, greedy):
+        covered_units = torch.minimum(self.patterns, demand[:, None, :])
+        coverage = (covered_units * weights[:, None, :]).sum(dim=-1)
+        empty = self.totals - covered_units.sum(dim=-1)
         covered, used, excess = getattr(self, name + "_score")(hidden).unbind(dim=1)
         logits = (getattr(self, name)(hidden) + coverage * covered[:, None]
-                  + self.totals * used[:, None] + (self.totals - coverage) * excess[:, None])
+                  + self.totals * used[:, None] + empty * excess[:, None])
         logits = logits.masked_fill(self.totals > limit[:, None], -torch.inf)
         distribution = Categorical(logits=logits)
         if action is None:
@@ -52,15 +55,16 @@ class JointPolicy(nn.Module):
         """Sample actions or score the rollout's recorded actions under the current policy."""
         hidden = self.second(self.first(features).tanh()).tanh()
         air, ground = (features[:, :6] * 5).round().reshape(-1, 2, 3).unbind(dim=1)
+        weights = features[:, LEGACY_PPO_INPUTS:LEGACY_PPO_INPUTS+3]
         recorded = (None, None, None) if actions is None else actions.unbind(dim=1)
         fighters, fighter_log, fighter_entropy = self.choose(
-            "fighter", hidden, limits[:, 1], air, recorded[1], greedy)
+            "fighter", hidden, limits[:, 1], air, weights, recorded[1], greedy)
         support, ground_log, ground_entropy = self.choose(
-            "ground", hidden, limits[:, 2], ground, recorded[2], greedy)
+            "ground", hidden, limits[:, 2], ground, torch.ones_like(weights), recorded[2], greedy)
         fighter_orders, ground_orders = self.patterns[fighters], self.patterns[support]
         combined = self.mix(torch.cat((hidden, fighter_orders / 4, ground_orders / 4), dim=1)).tanh()
         interceptors, interceptor_log, interceptor_entropy = self.choose(
-            "interceptor", combined, limits[:, 0], (air - fighter_orders).clamp_min(0), recorded[0], greedy)
+            "interceptor", combined, limits[:, 0], (air - fighter_orders).clamp_min(0), weights, recorded[0], greedy)
         return (
             torch.stack((interceptors, fighters, support), dim=1),
             fighter_log + ground_log + interceptor_log,

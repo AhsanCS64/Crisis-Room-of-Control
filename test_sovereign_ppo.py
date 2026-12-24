@@ -66,12 +66,28 @@ class SovereignPPOTests(TestCase):
         self.assertEqual(state["history"][0]["disruption"], [0, 0, 0])
         self.assertEqual(runs["sovereign"].waves[1:], original[1:])
 
+    def test_direction_changes_observation_and_disruption(self):
+        from sovereign import Scenario, ppo_features
+
+        sim = Scenario(44, "standard", "escalating")
+        sim.waves[0] = ([2, 1, 0], [0, 0, 0])
+        sim.impacts[0] = 1
+        sim.exposures[0] = ((1, 1, 4, 1, 1, 1, 1, 1), (1,) * 8, (1,) * 8)
+        wave = dict(air=[2, 1, 0], ground=[0, 0, 0], directions=["N", "N", "N"])
+        north = sim.with_wave(wave)
+        east = sim.with_wave(dict(wave, directions=["E", "N", "N"]))
+        orders = [[0]*3, [0]*3, [0]*3]
+        self.assertEqual(north.outcome(orders)["disruption"], [4, 2, 0])
+        self.assertEqual(east.outcome(orders)["disruption"], [16, 2, 0])
+        self.assertNotEqual(ppo_features(north).tolist(), ppo_features(east).tolist())
+
     def test_manual_preview_includes_surplus_and_does_not_spend_twice(self):
         from sovereign import Scenario
 
         sim = Scenario(44, "standard", "escalating")
         sim.waves[0] = ([1, 0, 3], [0, 1, 2])
         sim.impacts[0] = 4
+        sim.exposures[0] = ((1,) * 8,) * 3
         orders = [[0, 1, 1], [2, 1, 0], [0, 2, 1]]
         runs = {"sovereign": sim}
 
