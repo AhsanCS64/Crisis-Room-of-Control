@@ -81,6 +81,27 @@ class SovereignPPOTests(TestCase):
         self.assertEqual(east.outcome(orders)["disruption"], [16, 2, 0])
         self.assertNotEqual(ppo_features(north).tolist(), ppo_features(east).tolist())
 
+    def test_round_log_explains_actual_and_unopposed_scores(self):
+        from sovereign import Scenario, ROUNDS, load_ppo_model, ppo_orders
+
+        model = load_ppo_model()
+        sim = Scenario(44, "standard", "escalating")
+        for turn in range(ROUNDS):
+            before = sim.view()
+            unopposed = sim.outcome([[0]*3 for _ in range(3)])
+            sim.advance(ppo_orders(sim, model), "auto")
+            row = sim.history[-1]
+            self.assertEqual(row["unopposed"], unopposed["disruption"])
+            for i, sector in enumerate(before["sectors"]):
+                self.assertEqual(row["incomingAir"][i], sector["air"])
+                self.assertEqual(row["incomingGround"][i], sector["ground"])
+                self.assertEqual(row["airCost"][i], 2 * before["impact"] * row["airWeights"][i])
+                air = row["airOverflow"][i] * row["airCost"][i]
+                ground = row["groundOverflow"][i] * 2
+                self.assertEqual(row["disruption"][i], air + ground)
+                self.assertEqual(sim.disruption[i], sector["disruption"] + air + ground)
+                self.assertLessEqual(air + ground, row["unopposed"][i])
+
     def test_manual_preview_includes_surplus_and_does_not_spend_twice(self):
         from sovereign import Scenario
 

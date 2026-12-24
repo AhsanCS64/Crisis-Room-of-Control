@@ -1,36 +1,33 @@
 "use strict";
 
 // The server resolves the wave. The timeline only controls when to reveal each result.
-const waveTiming = {response:0.16, coverage:0.55, impact:0.8, ready:0.95};
-
+const waveTiming = {response:0.18, coverage:0.40, impact:0.74};
+const roundDuration = 15000;
+const coverageDuration = roundDuration*(waveTiming.impact-waveTiming.coverage);
 const compass = ["N","NE","E","SE","S","SW","W","NW"];
+
+// Always retain demand. The server supplies both the forecast and the final outcome.
 function sovereignPlayback(state, plan, progress, wave) {
-  const complete = state.turn === state.rounds;
-  const responding = Boolean(plan) && progress >= waveTiming.response;
-  const covered = Boolean(plan) && progress >= waveTiming.coverage;
-  const resolved = Boolean(plan) && progress >= waveTiming.impact;
-  const ready = progress >= waveTiming.ready;
+  const stage = !plan ? 0 : progress >= waveTiming.impact ? 3 :
+    progress >= waveTiming.coverage ? 2 : progress >= waveTiming.response ? 1 : 0;
+  const responding = stage >= 1, covered = stage >= 2, resolved = stage === 3;
   const spent = responding ? plan.orders[0].reduce((sum,n)=>sum+n,0) : 0;
   const sectors = state.sectors.map((sector,index) => {
     const [interceptors,fighters,support] = plan ? plan.orders.map(row=>row[index]) : [0,0,0];
-    const incomingAir = wave?.air[index] ?? sector.air;
-    const incomingGround = wave?.ground[index] ?? sector.ground;
-    const direction = wave?.directions[index] ?? state.directions?.[index];
-    const airWeight = direction ? state.exposures[index][compass.indexOf(direction)] : null;
-    const air = covered ? plan.airOverflow[index] : incomingAir;
-    const ground = covered ? plan.groundOverflow[index] : incomingGround;
+    const air = wave?.air[index] ?? sector.air;
+    const ground = wave?.ground[index] ?? sector.ground;
+    const direction = wave?.directions[index] ?? state.directions[index];
+    const airWeight = state.exposures[index][compass.indexOf(direction)];
+    const airLeft = covered ? plan.airOverflow[index] : air;
+    const groundLeft = covered ? plan.groundOverflow[index] : ground;
     const added = resolved ? plan.disruption[index] : 0;
     return {...sector,air,ground,direction,airWeight,interceptors,fighters,support,added,
-      disruption:sector.disruption+added,handled:incomingAir+incomingGround-air-ground};
+      airCost:plan?.airCost?.[index] ?? 2*state.impact*airWeight,
+      unopposed:plan?.unopposed?.[index] ?? 2*(state.impact*airWeight*air+ground),
+      airLeft,groundLeft,handled:air+ground-airLeft-groundLeft,
+      disruption:sector.disruption+added};
   });
-  let phase = "Wave preview";
-  if (complete) phase = "Scenario complete";
-  else if (ready) phase = "Readiness restored";
-  else if (resolved) phase = "Round outcome";
-  else if (covered) phase = "Remaining load";
-  else if (responding) phase = "Responding";
-  else if (progress>0) phase = "Incoming wave";
-  return {sectors,phase,progress,complete,covered,resolved,responding,ready,spent,
+  return {sectors,stage,progress,covered,resolved,responding,spent,impact:state.impact,
     inventory:state.inventory-spent,hasPlan:Boolean(plan)};
 }
 
@@ -38,7 +35,7 @@ function sovereignPlayback(state, plan, progress, wave) {
 function createSovereignMap(surface, geography, selectSector) {
   const context = surface.getContext("2d");
   const {base,districts} = reliefAtlas(geography);
-  const colors = {air:"#ff836c", ground:"#ffcc61", fighter:"#55e8ff", interceptor:"#f0ffff", support:"#55f5b1"};
+  const colors = {assigned:"#74d6ff", covered:"#5bf1bc", through:"#ffab74", incoming:"#ffd47e"};
   const bands = ["#42cad5","#79ce8b","#edc973"];
   const regions = bands.map(() => []);
   for (const [name, point] of Object.entries(geography.points)) {
@@ -54,7 +51,27 @@ function createSovereignMap(surface, geography, selectSector) {
     brush.fillStyle = bands[index]+"5e";
     for (const name of names) brush.fill(districts.get(name),"evenodd");
   });
-  let playback, selected = -1;
+  let playback, selected = -1, hubSpacing, actionTime = null, replayFrame;
+  function stopEffects() {
+    cancelAnimationFrame(replayFrame);
+    replayFrame = null;
+    actionTime = null;
+  }
+  function replayEffects() {
+    if (!playback?.covered || reduced.matches || !playback.sectors.some(s=>s.air+s.ground)) return;
+    stopEffects();
+    const start = performance.now();
+    function animate(now) {
+      const t = (now-start)/coverageDuration;
+      if (t>=1 || document.hidden || reduced.matches) stopEffects();
+      else {
+        actionTime = Math.max(0,t);
+        replayFrame = requestAnimationFrame(animate);
+      }
+      draw();
+    }
+    replayFrame = requestAnimationFrame(animate);
+  }
   let scale, offsetX, offsetY, zoom = 1, panX = 0, panY = 0, drag;
   function fitScale() {
     return Math.min((surface.clientWidth-24)/620,(surface.clientHeight-40)/760);
@@ -65,76 +82,285 @@ function createSovereignMap(surface, geography, selectSector) {
     if (fill) { context.fillStyle = fill; context.fill(); }
     if (stroke) { context.strokeStyle = stroke; context.stroke(); }
   }
-  const plane = new Path2D("M11 0 L2 -2 L-4 -9 L-6 -9 L-4 -2 L-9 -3 L-7 0 L-9 3 L-4 2 L-6 9 L-4 9 L2 2 Z");
-  const incoming = new Path2D("M-8 0 L6 -7 L3 0 L6 7 Z");
-  const interceptor = new Path2D("M9 0 L-5 -4 L-3 0 L-5 4 Z");
+  const jet = new Path2D("M-16 0 Q-13 -3 -4 -3 L4 -13 L7 -13 L4 -3 L11 -2 L14 -6 L16 -6 L14 0 L16 6 L14 6 L11 2 L4 3 L7 13 L4 13 L-4 3 Q-13 3 -16 0Z");
+  const shield = new Path2D("M0 -13 L12 -8 L11 1 Q10 9 0 14 Q-10 9 -11 1 L-12 -8Z");
+  const clamp = v=>Math.max(0,Math.min(1,v));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function streak(x,y,endX,endY,color,width) {
+    context.beginPath();
+    context.moveTo(x,y);
+    context.lineTo(endX,endY);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.stroke();
+  }
 
-  function symbol(shape,x,y,angle,color) {
+  // All motion is illustrative. Each unit has exactly one interval and one
+  // server-determined outcome, independent of frame rate, zoom or playback speed.
+  const airShare = .58;
+  function unitTime(t,index,count,air) {
+    // Resolve the air pass first, then ground. Both play across all three sectors.
+    if (playback.sectors.some(s=>s.air) && playback.sectors.some(s=>s.ground)) {
+      t = air ? t/airShare : (t-airShare)/(1-airShare);
+    }
+    const span = Math.min(0.86,1/(1+0.61*(count-1)));
+    const offset = count===1 ? 0.08 : index*(1-span)/(count-1);
+    return (t-offset)/span;
+  }
+  function burst(x,y,t) {
     context.save();
     context.translate(x,y);
-    context.rotate(angle);
+    const u = Math.sqrt(t);
+    context.globalAlpha = (1-t)**1.4;
     context.lineWidth = 2;
-    context.strokeStyle = "#071827";
-    context.fillStyle = color;
-    context.stroke(shape);
-    context.fill(shape);
+    circle(0,0,5+u*26,null,"#ffb967");
+    for(let k=0;k<9;k++) {
+      const a = k*2.4;
+      const r = u*(22+(k%4)*5);
+      const dx = Math.cos(a)*r, dy = Math.sin(a)*r;
+      streak(dx*.58,dy*.58+8*t*t,dx,dy+12*t*t,k%2?"#ff8b32":"#fff5ba",2.4);
+    }
+    for(let k=0;k<5;k++) {
+      circle(Math.cos(k*2.4)*13*u,Math.sin(k*2.4)*11*u-t*12,7+u*6,t<.35?"#ff772abb":"#304259aa");
+    }
+    const glow = context.createRadialGradient(0,0,1,0,0,25);
+    glow.addColorStop(0,"#ffffe5");
+    glow.addColorStop(.36,"#ffda56");
+    glow.addColorStop(1,"#ff542000");
+    circle(0,0,25,glow);
     context.restore();
   }
-  function countBadge(x,y,count,color,rotation=0) {
-    circle(x,y,8,"#071b30",color);
-    context.fillStyle = color;
-    context.font = "700 10px Inter, sans-serif";
+  function airAction(s,t,radius,room) {
     context.save();
-    context.translate(x,y);
-    context.rotate(-rotation);
-    context.fillText(count,0,3.5);
-    context.restore();
-  }
-
-  // Each symbol represents a group. Keep aircraft, incoming load and ground
-  // readiness in separate display lanes even at the smallest map scale.
-  function drawWave(sector,span) {
-    const {progress,responding,covered,resolved,ready} = playback;
-    const {response,coverage,impact,ready:restored} = waveTiming;
-    const outbound = Math.max(0,Math.min(1,(progress-response)/(coverage-response)));
-    const returning = Math.max(0,Math.min(1,(progress-coverage)/(restored-coverage)));
-    const shown = progress>0 && !ready;
-    const angleFromEast = (compass.indexOf(sector.direction)-2)*Math.PI/4;
-    context.save();
-    context.rotate(angleFromEast);
-    if (sector.fighters) {
-      // Fighters are renewable readiness. They stay on patrol until the return phase.
-      const turn = Math.PI*2*(outbound+returning)/2;
-      const radius = span*0.25;
-      const x = -span+radius*(1-Math.cos(turn));
-      const y = -10*Math.sin(turn);
-      const angle = Math.atan2(-10*Math.cos(turn),radius*Math.sin(turn));
-      if (shown && responding) {
-        context.strokeStyle = "#68edff80";
-        context.lineWidth = 1;
-        context.beginPath();
-        context.ellipse(-span+radius,0,radius,10,0,0,Math.PI*2);
-        context.stroke();
+    const angle = (compass.indexOf(s.direction)-2)*Math.PI/4;
+    context.rotate(angle);
+    const scale = Math.min(1.18,Math.max(.53,room/108));
+    context.scale(scale,scale);
+    const rim = radius/scale;
+    for(let i=0;i<s.air;i++) {
+      const u = unitTime(t,i,s.air,true);
+      if(u<0 || u>=1) continue;
+      const stopped = i<s.air-s.airLeft;
+      // Offset vertical passes away from the adjacent sector's marker.
+      const vertical = s.direction==="N" || s.direction==="S";
+      const lane = (i%2?1:-1)*(s.air>1?10:0) + (vertical?18:0);
+      const x = rim + (stopped?24:0) + (1-clamp(u/.57))*(stopped?31:55);
+      if (u<.57) {
+        context.save();
+        context.translate(x,lane);
+        context.globalAlpha = clamp(u*9);
+        streak(13,0,31,0,"#ffbe68b0",3);
+        context.lineWidth = 2.5;
+        context.strokeStyle = "#391918";
+        context.stroke(jet);
+        context.fillStyle = "#ff9b66";
+        context.fill(jet);
+        streak(-10,0,-3,0,"#fffadc",2);
+        context.restore();
+        if(stopped && u>.12) {
+          const a = clamp((u-.12)/.45);
+          const fromY = lane>0?-25:25;
+          const endX = rim+24;
+          const px = (rim-10)*(1-a)+endX*a, py = fromY*(1-a)+lane*a;
+          streak(rim-10,fromY,px,py,"#44d8ff85",5);
+          streak(px-10,py-(lane-fromY)*.27,px,py,"#dcffff",3);
+          circle(px,py,3,"#ffffff","#45dfff");
+        }
+      } else if (stopped) {
+        const v = (u-.57)/.43;
+        context.save();
+        // Gravity stays screen-down regardless of the aircraft's bearing.
+        context.translate(x+4-12*v+35*v*v*Math.sin(angle),lane+35*v*v*Math.cos(angle));
+        context.rotate(4*v);
+        context.scale(1-v,1-v);
+        context.fillStyle = "#563832";
+        context.fill(jet);
+        context.restore();
+        context.save();
+        context.translate(x,lane);
+        context.rotate(-angle);
+        burst(0,0,v);
+        context.restore();
+      } else {
+        // A leak reaches the sector. It never receives a shot or a shoot-down.
+        const v = (u-.57)/.43;
+        context.save();
+        context.globalAlpha = 1-v;
+        context.lineWidth = 4;
+        circle(0,0,rim+v*16,null,"#ff8457");
+        context.restore();
       }
-      symbol(plane,x,y,angle,colors.fighter);
-      countBadge(x-15,y,sector.fighters,colors.fighter,angleFromEast);
-    }
-    if (sector.air && !resolved) {
-      const t = covered ? (progress-coverage)/(impact-coverage) : progress/coverage;
-      const x = covered ? 17+(1-t)*(span*0.7-17) : span*(1.08-0.38*t);
-      context.strokeStyle = colors.air+"99";
-      context.beginPath();context.moveTo(x+8,0);context.lineTo(x+22,0);context.stroke();
-      symbol(incoming,x,0,0,colors.air);
-      countBadge(x+15,0,sector.air,colors.air,angleFromEast);
-    }
-    if (sector.interceptors && !covered) {
-      const x = 11+outbound*span*0.32;
-      symbol(interceptor,x,-19,0,colors.interceptor);
-      countBadge(x-14,-19,sector.interceptors,colors.interceptor,angleFromEast);
     }
     context.restore();
-    // Ground totals stay attached to the sector label while the air group moves.
+  }
+  function groundAction(s,t,radius,side) {
+    for(let i=0;i<s.ground;i++) {
+      const u = unitTime(t,i,s.ground,false);
+      if(u<0 || u>=1) continue;
+      const stopped = i<s.ground-s.groundLeft;
+      context.save();
+      context.translate(side*(radius+17),16);
+      const dx = (1-clamp(u/.53))*side*42;
+      context.globalAlpha = clamp(u*9)*clamp((1-u)*4);
+      if (u<.53) {
+        context.save();
+        context.translate(dx,0);
+        context.rotate(Math.PI/4);
+        context.fillStyle = "#ffd47e";
+        context.fillRect(-6,-6,12,12);
+        context.restore();
+      }
+      if (stopped) {
+        context.fillStyle = "#083e48";
+        context.strokeStyle = colors.covered;
+        context.lineWidth = 2.5;
+        context.fill(shield);
+        context.stroke(shield);
+        if(u>.53) {
+          circle(0,0,13+30*(u-.53),null,colors.covered);
+          streak(-6,0,-1,5,colors.covered,2);
+          streak(-1,5,6,-5,colors.covered,2);
+        }
+      } else if(u>.53) {
+        context.lineWidth = 3;
+        circle(-side*16,0,4+36*(u-.53),null,"#ff925d");
+      }
+      context.restore();
+    }
+  }
+  // A slot always stands for one incoming unit, including after it is covered.
+  // Bearings set the approach angle. The ledger retains all resolved counts.
+  function drawHub(sector, radius, tint, highlighted) {
+    const {progress,responding,covered,resolved} = playback;
+    const left = sector.airLeft+sector.groundLeft;
+    const color = !covered ? tint : left ? colors.through : colors.covered;
+    context.lineWidth = highlighted ? 3 : 1.6;
+    circle(0,0,radius,color+"33",highlighted?"#fff":color);
+    if (sector.air && actionTime===null) {
+      context.save();
+      context.rotate((compass.indexOf(sector.direction)-2)*Math.PI/4);
+      const extent = radius*1.65;
+      const travel = Math.min(1,progress/waveTiming.coverage);
+      const tip = radius+2+(extent-radius-10)*(1-travel);
+      context.lineWidth = 3;
+      context.strokeStyle = covered ? (sector.airLeft ? colors.through : colors.covered) : colors.incoming;
+      context.beginPath();
+      context.moveTo(extent+6,0);
+      context.lineTo(tip,0);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(tip+8,-7);
+      context.lineTo(tip,0);
+      context.lineTo(tip+8,7);
+      context.stroke();
+      context.restore();
+    }
+    if (actionTime!==null) {
+      const airSide = Math.sin(compass.indexOf(sector.direction)*Math.PI/4);
+      const groundSide = airSide>0 ? -1 : 1;
+      // Keep ground and air effects in distinct lanes, even for vertical bearings.
+      if (sector.ground) groundAction(sector,actionTime,radius,groundSide);
+      if (sector.air) airAction(sector,actionTime,radius,hubSpacing);
+    }
+    const demand = sector.air+sector.ground;
+    const assigned = sector.fighters+sector.interceptors+sector.support;
+    const value = resolved ? "+"+sector.added : covered ? left : responding ? assigned : demand;
+    circle(0,0,Math.min(21,radius-2),"#061a2e",color);
+    context.font = "750 "+(value.toString().length>3?12:15)+"px Inter, sans-serif";
+    context.fillStyle = resolved ? color : "#fff";
+    context.fillText(value,0,5);
+  }
 
+  function drawLabel(sector,index,w,highlighted) {
+    const compact = w<175;
+    const h = compact ? 72 : 92;
+    const tint = bands[index];
+    const {responding,covered,resolved} = playback;
+    const preview = responding || playback.editing>=0;
+    const left = -w/2+(compact?8:13);
+    context.textAlign = "left";
+    context.fillStyle = highlighted ? "#123b57" : "#06192bf7";
+    context.beginPath();
+    context.roundRect(-w/2,-h/2,w,h,10);
+    context.fill();
+    context.strokeStyle = highlighted ? "#fff" : tint+"b0";
+    context.lineWidth = highlighted?2:1;
+    context.stroke();
+    context.font = "700 "+(compact?12:15)+"px Inter, sans-serif";
+    context.fillStyle = tint;
+    context.fillText(sector.name,left,compact?-17:-22);
+    if (!compact) {
+      context.textAlign = "right";
+      context.font = "650 13px Inter, sans-serif";
+      context.fillStyle = resolved ? (sector.added?colors.through:colors.covered) : "#c4d4e4";
+      context.fillText(resolved ? "+"+sector.added+" pts" : sector.air ? "From "+sector.direction : "",-left,-22);
+    }
+    function row(name, count, assigned, remaining, y) {
+      context.textAlign = "left";
+      context.font = "600 "+(compact?11:13)+"px Inter, sans-serif";
+      context.fillStyle = "#edf6ff";
+      context.fillText(name+" "+count,left,y+4);
+      const size = compact ? 9 : 15;
+      const start = left+(compact?57:73);
+      for (let i=0;i<count;i++) {
+        const x = start+i*(size+(compact?2:4));
+        const ok = i<count-remaining;
+        const u = actionTime===null ? 1 : unitTime(actionTime,i,count,name==="Air");
+        const revealed = covered && u>=(name==="Air" ? .57 : .53);
+        const ink = revealed ? (ok?colors.covered:colors.through) :
+          preview && i<assigned ? colors.assigned : colors.incoming;
+        context.beginPath();
+        context.roundRect(x,y-size/2,size,size,3);
+        if(u>0 && u<1) {
+          context.save();
+          context.lineWidth = 2;
+          context.strokeStyle = "#fff";
+          context.strokeRect(x-2,y-size/2-2,size+4,size+4);
+          context.restore();
+        }
+        context.fillStyle = ink;
+        context.fill();
+        if (revealed || (preview && i<assigned)) {
+          context.fillStyle = "#06192b";
+          context.textAlign = "center";
+          context.font = "bold "+(size-1)+"px sans-serif";
+          context.fillText(revealed ? (ok?"✓":"!") : "+",x+size/2,y+size*0.32);
+        }
+      }
+      if (!compact) {
+        context.font = "600 12px Inter, sans-serif";
+        context.textAlign = "right";
+        context.fillStyle = covered ? (remaining ? colors.through : colors.covered) : preview ? colors.assigned : "#afc3d6";
+        context.fillText(covered ? (remaining ? remaining+" through" : count ? "Clear":"—") :
+          preview ? assigned+(playback.editing>=0?" set":" sent") : count ? "" : "—",-left,y+4);
+      }
+    }
+    row("Air",sector.air,sector.interceptors+sector.fighters,sector.airLeft,compact?2:3);
+    row("Ground",sector.ground,sector.support,sector.groundLeft,compact?22:27);
+  }
+
+  function drawCaption(width) {
+    if (width<790) return;
+    let caption = "Bangladesh  ·  Simulated sectors";
+    if (actionTime!==null) {
+      const sum = key=>playback.sectors.reduce((n,s)=>n+s[key],0);
+      const air = sum("air"), ground = sum("ground");
+      if (air && (!ground || actionTime<airShare)) {
+        caption = "Air defense  ·  "+(air-sum("airLeft"))+" shot down  ·  "+sum("airLeft")+" through";
+      } else if (ground) {
+        caption = "Ground defense  ·  "+(ground-sum("groundLeft"))+" blocked  ·  "+sum("groundLeft")+" through";
+      }
+    }
+    context.save();
+    context.font = "650 14px Inter, sans-serif";
+    const w = context.measureText(caption).width+28;
+    context.fillStyle = "#071a2df2";
+    context.beginPath();
+    context.roundRect((width-w)/2,12,w,32,8);
+    context.fill();
+    context.fillStyle = actionTime===null ? "#cde3f5" : "#fff";
+    context.fillText(caption,width/2,33);
+    context.restore();
   }
 
   function draw() {
@@ -189,70 +415,53 @@ function createSovereignMap(surface, geography, selectSector) {
         occupied.push([x,y,half]);
       }
     }
-    const span = Math.min(80,Math.max(38,scale*86),width*0.16);
+    context.setTransform(pixel,0,0,pixel,0,0);
+    const wide = width>=800, cardWidth = wide ? Math.min(268,width*0.32) : 132;
+    const margin = wide ? 22 : 8;
+    const room = Math.min(hubs[1][1]-hubs[0][1],hubs[2][1]-hubs[1][1])*scale;
+    hubSpacing = room;
+    const radius = Math.min(39,Math.max(19,(room-7)/3.4));
     playback.sectors.forEach((sector,index) => {
       const [x,y] = hubs[index];
-      context.save();
-      context.translate(x,y);
-      context.scale(1/scale,1/scale);
-      context.lineWidth = 1.5;
-      const tint = bands[index];
-      const ring = Math.min(50,66*scale);
+      const cx = offsetX+x*scale, cy = offsetY+y*scale;
       const highlighted = playback.editing>=0 ? index===playback.editing : index===selected;
-      circle(0,0,ring,tint+"22",highlighted?"#fff":tint+"95");
-      circle(0,0,7,"#0a2639","#fff");
-      circle(0,0,3.5,tint);
-
-      const side = index===1 ? 1 : -1;
-      const outside = width>520;
-      const labelX = side*(width/2-(outside ? 86 : 58))+width/2-offsetX-x*scale;
-      const labelY = outside ? -Math.min(25,35*scale) : 24;
-      if(outside && y*scale+offsetY>0 && y*scale+offsetY<height) {
-        context.beginPath();
-        context.moveTo(0,-8);
-        context.lineTo(34*side,labelY);
-        context.lineTo(labelX,labelY);
-        context.strokeStyle = bands[index]+"ba";
-        context.lineWidth = 1;
-        context.stroke();
-      }
-      context.translate(labelX,labelY);
-      context.font = "600 "+(width<530 ? 11 : 13)+"px Inter, sans-serif";
-      const w = context.measureText(sector.name).width+24;
-      labelBoxes[index] = {x:offsetX+x*scale+labelX,y:offsetY+y*scale+labelY,width:w};
-      context.fillStyle = highlighted ? "#174884" : "#071b30f5";
-      context.beginPath(); context.roundRect(-w/2,-14,w,28,6); context.fill();
-      context.strokeStyle = highlighted ? "#fff" : bands[index];
-      context.lineWidth = 1;
+      const side = index===1 || (width<490 && index===0) ? 1 : -1;
+      const labelX = width/2+side*(width/2-cardWidth/2-margin);
+      const labelY = height*(index===0?0.265:index===1?0.51:0.745);
+      labelBoxes[index] = {x:labelX,y:labelY,width:cardWidth,height:wide?92:72};
+      context.save();
+      context.strokeStyle = bands[index]+"c5";
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(labelX,labelY);
+      const edge = labelX-side*(cardWidth/2+14);
+      context.lineTo(edge,labelY);
+      context.lineTo(cx,cy);
       context.stroke();
-      context.fillStyle = "#fff";
-      context.fillText(sector.name,0,5);
-      if (playback.resolved) {
-        const value = sector.added ? "+"+sector.added+" disruption" : "Clear";
-        context.font = "650 11px Inter, sans-serif";
-        context.fillStyle = "#061a2ef5";
-        context.beginPath();
-        context.roundRect(-w/2,16,w,19,5);
-        context.fill();
-        context.fillStyle = sector.added ? colors.air : colors.support;
-        context.fillText(value,0,29);
-      } else if (!playback.complete) {
-        if (sector.ground) countBadge(-12,24,sector.ground,colors.ground);
-        if (sector.support) countBadge(12,24,sector.support,colors.support);
+      // Trace allocations along each sector's connector without suggesting flight paths.
+      if (playback.moving && playback.responding && !playback.covered) {
+        const units = sector.interceptors+sector.fighters+sector.support;
+        const elapsed = (playback.progress-waveTiming.response)/(waveTiming.coverage-waveTiming.response);
+        const length = Math.hypot(cx-edge,cy-labelY);
+        if (length>radius+12) {
+          for (let i=0;i<units;i++) {
+            const t = Math.min(1,Math.max(0,elapsed*1.5-i*0.5/units))*(1-radius/length);
+            circle(edge+(cx-edge)*t,labelY+(cy-labelY)*t,5,colors.assigned,"#07243f");
+          }
+        }
       }
+      context.translate(cx,cy);
+      drawHub(sector,radius,bands[index],highlighted);
       context.restore();
-      if (!playback.complete) {
-        context.save();
-        context.translate(x,y);
-        context.scale(1/scale,1/scale);
-        // Keep overview symbols within their own sector row, including vertical approaches.
-        const room = Math.min(...hubs.filter(hub=>hub!==hubs[index]).map(hub=>Math.abs(hub[1]-y)*scale));
-        const symbolScale = Math.max(0.66,Math.min(1,room/(2.2*span+44)));
-        context.scale(symbolScale,symbolScale);
-        drawWave(sector,span);
-        context.restore();
-      }
     });
+    playback.sectors.forEach((sector,index)=>{
+      const box = labelBoxes[index];
+      context.save();
+      context.translate(box.x,box.y);
+      drawLabel(sector,index,cardWidth,playback.editing>=0 ? index===playback.editing : index===selected);
+      context.restore();
+    });
+    drawCaption(width);
   }
   function focus(index) {
     selected = index;
@@ -277,7 +486,7 @@ function createSovereignMap(surface, geography, selectSector) {
     if (!drag || !event.isPrimary) return;
     if (Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<5) {
       const x = (event.offsetX-offsetX)/scale, y = (event.offsetY-offsetY)/scale;
-      let hit = labelBoxes.findIndex(box => Math.abs(event.offsetX-box.x)<box.width/2 && Math.abs(event.offsetY-box.y)<15);
+      let hit = labelBoxes.findIndex(box => Math.abs(event.offsetX-box.x)<box.width/2 && Math.abs(event.offsetY-box.y)<box.height/2);
       if (hit < 0) hit = hubs.findIndex(([a,b])=>Math.hypot(x-a,y-b)<40);
       if (hit < 0) {
         context.save();
@@ -301,7 +510,13 @@ function createSovereignMap(surface, geography, selectSector) {
       zoom = next;
       draw();
     },
+    replayEffects,
+    stopEffects,
     render(snapshot) {
+      stopEffects();
+      if (snapshot.stage===2 && snapshot.progress>waveTiming.coverage && !reduced.matches) {
+        actionTime = clamp((snapshot.progress-waveTiming.coverage)/(waveTiming.impact-waveTiming.coverage));
+      }
       playback = snapshot;
       draw();
     },

@@ -114,8 +114,16 @@ class Scenario:
         air, ground = self.assess(orders)
         impact = self.impacts[self.turn]
         weights = self.air_weights()
-        damage = [2 * impact * weight * a + 2 * g for a, g, weight in zip(air, ground, weights)]
+        incoming_air, incoming_ground = self.waves[self.turn]
+        air_cost = [2 * impact * weight for weight in weights]
+
+        def score(air_units, ground_units):
+            return [cost * a + 2 * g for cost, a, g in zip(air_cost, air_units, ground_units)]
+
+        damage = score(air, ground)
         return dict(turn=self.turn+1, impact=impact, orders=orders,
+                    incomingAir=incoming_air.copy(), incomingGround=incoming_ground.copy(),
+                    airCost=air_cost, unopposed=score(incoming_air, incoming_ground),
                     airWeights=weights, directions=self.bearings[self.turn],
                     airOverflow=air, groundOverflow=ground, disruption=damage)
 

@@ -4,9 +4,20 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 ## Sovereign Defense
 
-Open **Defense** and select **Play PPO** to watch a ten-round scenario on the district map of Bangladesh. Select a sector to focus on it, drag to pan, or use the map controls to zoom. Pause, change speed, or use **Step** for a single round. Each round lasts six seconds at 1×, plus model processing time.
+Open **Defense** and select **Present** to fill the workspace with the map and round explanation. Press **Esc** to exit. Select **Next phase** to walk through incoming units, allocation, coverage and score. The score stays on screen until you select **Next round**. **One round** plays to the next score. **Autoplay** runs all ten rounds at 15 seconds per round at 1×, plus model processing time.
 
-The display groups the 64 districts into three fictional sectors by their north-to-south position. Each numbered marker represents a sector total. The red chevron shows air load and the blue aircraft shows fighter readiness on a patrol loop. Ground pressure and support stay in their sector. Fighters return and support resets each round. Interceptors are spent when the response begins, including any excess allocation. Remaining loads become overflow. Each airborne unit adds twice the scenario impact times the synthetic exposure for its direction. Ground overflow adds two points per unit. Joint PPO uses the current loads, inventory, readiness and impact profile to choose allocations from `artifacts/sovereign-ppo-directional.npz`.
+### Demonstrate the first round
+
+Choose Standard resources, Escalating impact and seed 44. Each square represents one incoming unit throughout the round. Blue plus signs show assignments, green checks show coverage, and orange exclamation marks show units that got through. The circle legend changes with each phase. Select a sector to focus on it, drag to pan, or use the zoom controls.
+
+1. **Incoming** shows four air units and six ground units. An uncovered air unit costs 2 × impact × directional exposure. An uncovered ground unit costs 2.
+2. **Allocation** shows the directional PPO policy assigning three fighters to North Reach. Each uncovered air unit there would cost 8 points. Central Basin gets one ground support unit and South Coast gets two. The policy spends no interceptors.
+3. **Coverage** accounts for all ten units. Six are covered. Three ground units get through in North Reach and one air unit gets through in South Coast.
+4. **Score** shows 3 × 2 + 1 × 4 = 10 disruption. The same wave would cost 40 without any response. This comparison measures the effect of a response on this wave. Use the paired policy benchmark below the log to compare trained policies across scenarios.
+
+During **Coverage**, incoming aircraft follow the indicated bearing. A shot and burst represent each covered air unit. Ground coverage appears as a shield. Orange rings identify uncovered units. The highlighted square follows the action. **Replay effects** repeats the illustration without advancing the simulation, spending resources or changing the score. Reduced-motion mode keeps the counts and outcomes visible without the effects.
+
+The map groups Bangladesh’s 64 districts into three fictional sectors. Arrows show incoming air direction. The model allocates aggregate resources and simulates no aircraft movement or physical collisions. Directional exposure is synthetic and changes each round. Fighters and ground support renew each round. Every assigned interceptor reduces the remaining stock, even if the assignment exceeds demand. Expand any round in the log to inspect the arithmetic. The JSON export includes the inputs and scores for every round.
 
 Select **Edit round** to pause and revise the current wave. Select any sector on the map or in the menu, change incoming counts and approach direction, and divide available resources with the + and − controls. To place resources directly, pick **Add fighter**, **Add interceptor**, or **Add support** under **Map click** and select a district or sector label.
 
