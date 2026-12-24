@@ -192,10 +192,12 @@ async function switchPage(mode) {
   }
   $("#dispatch").hidden = !["city","national"].includes(mode);
   $("#vision").hidden = mode !== "vision";
+  $("#sovereign").hidden = mode !== "sovereign";
   $("#results").hidden = mode !== "results";
   $("#figures").hidden = mode !== "figures";
   $("#damage-evaluation").hidden = mode !== "damage-evaluation";
   $("#inference").hidden=mode!=="inference";
+  if (mode === "sovereign") { await openSovereign(); return; }
   if (mode === "inference") { openInference(); return; }
   if (mode === "results") { await openResults(); return; }
   if (mode === "figures") { showFigures($("#result-group").value); return; }

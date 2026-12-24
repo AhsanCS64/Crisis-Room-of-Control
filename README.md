@@ -2,6 +2,20 @@
 
 CRC is a Streamlit simulation of city dispatch and national disaster response in Bangladesh. It includes trained dispatch agents, satellite damage assessment and a synthetic person search demo. The simulation is for education and research.
 
+## Sovereign Defense
+
+The fictional simulation runs Joint PPO from `artifacts/sovereign-ppo.npz` using NumPy. In **Defense**, choose **Preview PPO allocation** to review and edit the policy's proposal, or **Run one round with PPO** to apply it. **Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
+
+Train a new actor using the project's PyTorch dependency.
+
+```shell
+python train_sovereign_ppo.py
+```
+
+In a Kaggle notebook with a GPU accelerator, add `--device cuda` to the command.
+
+The trainer samples complete scenarios across all resource tiers and impact profiles. It uses seeds 60000–69999 for rollouts and 71000–71159 to select the actor with the lowest mean validation disruption. The default export is `artifacts/sovereign-ppo-trained.npz`. To replace the actor used by the app, run the trainer with `--output artifacts/sovereign-ppo.npz`. The exported actor works with preview, autoplay, and the live benchmark.
+
 ## Deploy
 
 1. Create a [Hugging Face model repository](https://huggingface.co/new) such as `crc-models`. Upload the **contents** of the sibling `HuggingFace` folder to the repository root. Preserve `damage-binary-encoder/`. Copy the model repository ID and its full commit hash.
