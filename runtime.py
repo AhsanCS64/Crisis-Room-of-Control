@@ -284,6 +284,10 @@ def execute(item, runs, people):
         profile = data.get("profile", "escalating")
         if profile not in PROFILES:
             raise ValueError("Choose a scenario profile.")
+        if action == "map":
+            from geography import load_map
+            _, points, _, shapes, _ = load_map("national")
+            return {"value": {"points": points, "shapes": shapes}}
         if action == "study":
             seed = int(data["seed"])
             count = int(data.get("count",5))

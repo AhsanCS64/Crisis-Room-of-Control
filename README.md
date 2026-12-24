@@ -4,7 +4,7 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 ## Sovereign Defense
 
-The fictional simulation runs Joint PPO from `artifacts/sovereign-ppo.npz` using NumPy. In **Defense**, choose **Preview PPO allocation** to review and edit the policy's proposal, or **Run one round with PPO** to apply it. **Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
+Open **Defense** and select **Play PPO** to watch a ten-round scenario on the district map of Bangladesh. Select a sector to focus on it, drag to pan, or use the map controls to zoom. Pause, change speed, or use **Step** for a single round. Each round lasts six seconds at 1×, plus model processing time. The display groups the 64 districts into three fictional sectors by their north-to-south position. Markers illustrate aggregate loads and allocations. Joint PPO uses the current loads, inventory, readiness and impact profile to choose allocations from `artifacts/sovereign-ppo.npz`. Open **Review and edit allocations** to play a round with your own choices. **Compare policies** evaluates Joint PPO, interceptor Q-learning, imitation, and priority on the same scenarios.
 
 Train a new actor using the project's PyTorch dependency.
 

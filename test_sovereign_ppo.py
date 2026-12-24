@@ -5,6 +5,17 @@ from runtime import execute
 
 
 class SovereignPPOTests(TestCase):
+    def test_district_overlay_is_independent_of_playback(self):
+        runs = {}
+        start = {"action": "start", "seed": 44, "tier": "standard"}
+        execute({"path": "/api/sovereign", "data": start}, runs, [])
+        before = runs["sovereign"].view()
+        overlay = execute({"path": "/api/sovereign", "data": {"action": "map"}}, runs, [])["value"]
+        self.assertEqual(len(overlay["points"]), 64)
+        self.assertEqual(set(overlay["points"]), {name for name, _ in overlay["shapes"]})
+        self.assertIn("Dhaka", overlay["points"])
+        self.assertEqual(before, runs["sovereign"].view())
+
     def test_exported_actor_matches_training_policy(self):
         import torch
 

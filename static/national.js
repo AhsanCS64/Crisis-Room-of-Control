@@ -2,7 +2,7 @@
 // Cache the geographic relief independently of the camera and moving fleet.
 const atlases=new WeakMap();
 function reliefAtlas(map){
-  const corridors=$("#corridors").getAttribute("aria-pressed")==="true";
+  const corridors=Boolean(map.edges) && $("#corridors").getAttribute("aria-pressed")==="true";
   if(atlases.get(map)?.corridors===corridors)return atlases.get(map);
   const surface=document.createElement("canvas");
   surface.width=1400;surface.height=1620;

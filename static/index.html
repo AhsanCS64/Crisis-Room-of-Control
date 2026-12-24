@@ -23,6 +23,7 @@
   <script defer src="inference.js"></script>
   <script defer src="console.js"></script>
   <link rel="stylesheet" href="sovereign.css">
+  <script defer src="sovereign-map.js"></script>
   <script defer src="sovereign.js"></script>
 </head>
 <body>
@@ -255,16 +256,50 @@
     </section>
 
     <section id="sovereign" hidden>
-      <div class="sd-head"><div><h1>Sovereign Defense</h1><p>Manage fleet readiness and limited interceptor stocks across three fictional sectors.</p></div>
+      <div class="sd-head">
+        <div><h1>Sovereign Defense</h1><p class="sd-muted">Bangladesh &middot; 64 districts &middot; 3 simulated sectors</p></div>
         <form id="sd-setup">
           <label>Resources<select id="sd-tier"><option value="lean">Lean</option><option value="standard" selected>Standard</option><option value="reinforced">Reinforced</option></select></label>
           <label>Impact profile<select id="sd-profile"><option value="escalating">Escalating impact</option><option value="uniform">Uniform impact</option></select></label>
           <label>Scenario seed<input id="sd-seed" type="number" min="0" max="999999" value="44" required></label>
-          <button class="primary">Start scenario</button>
+          <button>Start scenario</button>
         </form>
       </div>
-      <p id="sd-status" role="status" aria-live="polite"></p>
-      <div id="sd-body"></div>
+      <p id="sd-status" role="alert"></p>
+      <div class="sd-workspace">
+        <section class="panel sd-view">
+          <div class="sd-terrain">
+            <canvas id="sd-map" aria-label="Bangladesh district map with three simulated sectors. Select a sector to zoom in or drag to pan."></canvas>
+            <div class="sd-overlay"><span id="sd-state">Loading</span><span id="sd-round"></span></div>
+            <div class="sd-zoom">
+              <button id="sd-in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+              <button id="sd-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+              <button id="sd-fit" aria-label="Show all sectors" title="Show all sectors"><i data-icon="expand"></i></button>
+            </div>
+            <div class="sd-legend"><span>Air</span><span>Ground</span><span>Fighters</span><span>Interceptors</span><span>Support</span></div>
+          </div>
+          <div class="sd-progress"><div id="sd-elapsed"></div></div>
+          <div class="sd-playback">
+            <button class="primary" id="sd-play" disabled>Play PPO</button>
+            <button id="sd-step" disabled title="Run one round with PPO"><i data-icon="step-forward"></i>Step</button>
+            <button id="sd-restart" aria-label="Restart scenario" title="Restart scenario"><i data-icon="rotate-ccw"></i></button>
+            <select id="sd-speed" aria-label="Simulation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+            <span id="sd-phase"></span>
+          </div>
+        </section>
+        <aside class="panel sd-operations">
+          <div id="sd-metrics"></div>
+          <div class="sd-title"><h2>Sector status</h2><span id="sd-policy"></span></div>
+          <div id="sd-sectors"></div>
+          <div id="sd-event" role="status"></div>
+          <button id="sd-export" hidden>Export run</button>
+        </aside>
+      </div>
+      <details class="panel sd-orders" id="sd-orders">
+        <summary>Review and edit allocations</summary>
+        <div id="sd-body"></div>
+      </details>
+      <div id="sd-history"></div>
       <section class="panel sd-study"><h2>Policy benchmark</h2><p>Compare Joint PPO, interceptor Q-learning, imitation, and priority on the same evaluation seeds at the selected tier and impact profile. Lower disruption is better.</p>
         <form id="sd-study-form">
           <label>First evaluation seed<input id="sd-eval-seed" type="number" min="10000" max="999999" value="14000" required></label>
