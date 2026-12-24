@@ -284,6 +284,12 @@ def execute(item, runs, people):
         profile = data.get("profile", "escalating")
         if profile not in PROFILES:
             raise ValueError("Choose a scenario profile.")
+        if action == "live":
+            from sovereign import LIVE_EXPOSURES, SECTORS, LivePosition
+            if "wave" not in data:
+                return {"value": dict(names=SECTORS, exposure=LIVE_EXPOSURES, stock=TIERS["standard"])}
+            position = LivePosition(data["wave"], data["ready"])
+            return {"value": {"orders": ppo_orders(position, load_ppo_model())}}
         if action == "map":
             from geography import load_map
             _, points, _, shapes, _ = load_map("national")

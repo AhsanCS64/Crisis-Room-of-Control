@@ -71,8 +71,8 @@ class Scenario:
             for sector, direction in zip(self.exposures[self.turn], self.bearings[self.turn])
         )
 
-    def with_wave(self, wave):
-        """Stage an edited round. A failed preview or confirmation cannot alter the run."""
+    @staticmethod
+    def validate_wave(wave):
         if not isinstance(wave, dict):
             raise ValueError("Choose a valid wave.")
         air, ground, directions = (wave.get(key) for key in ("air", "ground", "directions"))
@@ -83,6 +83,11 @@ class Scenario:
         if (not isinstance(directions, list) or len(directions) != len(SECTORS)
                 or any(d not in DIRECTIONS for d in directions)):
             raise ValueError("Choose an approach direction for each sector.")
+        return air, ground, directions
+
+    def with_wave(self, wave):
+        """Stage an edited round. A failed preview or confirmation cannot alter the run."""
+        air, ground, directions = self.validate_wave(wave)
         staged = copy(self)
         staged.waves = self.waves.copy()
         staged.waves[self.turn] = (air.copy(), ground.copy())
@@ -143,6 +148,29 @@ class Scenario:
                     exposures=self.exposures[self.turn] if self.turn < ROUNDS else None,
                     sectors=[dict(name=name, air=air[i], ground=ground[i], disruption=self.disruption[i])
                              for i,name in enumerate(SECTORS)], history=self.history)
+
+
+# Fixed, artificial game weights. Map geometry and unit positions never enter the actor.
+LIVE_EXPOSURES = ((4, 1, 1, 4, 1, 2, 1, 2), (4, 2, 2, 4, 1, 1, 1, 4), (2, 4, 4, 1, 2, 1, 4, 2))
+
+
+class LivePosition:
+    """One live observation in the training format, with no generated rounds or results."""
+
+    turn, profile, impacts = 0, "uniform", (1,)
+
+    def __init__(self, wave, ready):
+        air, ground, directions = Scenario.validate_wave(wave)
+        if (not isinstance(ready, list) or len(ready) != 3 or
+                any(type(v) is not int or not 0 <= v <= cap
+                    for v, cap in zip(ready, TIERS["standard"]))):
+            raise ValueError("Invalid live resource counts.")
+        self.inventory, self.fighters, self.ground = ready
+        self.waves = ((air, ground),)
+        self.bearings = (directions,)
+
+    def air_weights(self):
+        return tuple(row[DIRECTIONS.index(d)] for row,d in zip(LIVE_EXPOSURES, self.bearings[0]))
 
 
 def priority(sim):

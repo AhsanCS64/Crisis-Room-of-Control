@@ -36,7 +36,7 @@ function createSovereignMap(surface, geography, selectSector) {
   const context = surface.getContext("2d");
   const {base,districts} = reliefAtlas(geography);
   const colors = {assigned:"#74d6ff", covered:"#5bf1bc", through:"#ffab74", incoming:"#ffd47e"};
-  const bands = ["#42cad5","#79ce8b","#edc973"];
+  const bands = ["#42cad5","#79ce8b","#ff687b"];
   const regions = bands.map(() => []);
   for (const [name, point] of Object.entries(geography.points)) {
     const sector = point[1]<310 ? 0 : point[1]<465 ? 1 : 2;
@@ -48,8 +48,16 @@ function createSovereignMap(surface, geography, selectSector) {
   const labelBoxes = [];
   const brush = base.getContext("2d");
   regions.forEach((names,index) => {
-    brush.fillStyle = bands[index]+"5e";
-    for (const name of names) brush.fill(districts.get(name),"evenodd");
+    brush.fillStyle = index===2 ? "#DC143CE0" : bands[index]+"5e";
+    for (const name of names) {
+      const path=districts.get(name);
+      brush.fill(path,"evenodd");
+      if(index===2) {
+        brush.strokeStyle="#ffd1d9a0";
+        brush.lineWidth=1;
+        brush.stroke(path);
+      }
+    }
   });
   let playback, selected = -1, hubSpacing, actionTime = null, replayFrame;
   function stopEffects() {
@@ -397,6 +405,10 @@ function createSovereignMap(surface, geography, selectSector) {
     context.translate(offsetX,offsetY);
     context.scale(scale,scale);
     context.drawImage(base,250,0,700,810);
+    if (playback.live && playback.editing>=0) {
+      context.fillStyle = playback.editing===2 ? "#ff163536" : bands[playback.editing]+"75";
+      for(const name of regions[playback.editing]) context.fill(districts.get(name),"evenodd");
+    }
     context.textAlign = "center";
     context.font = "italic "+14/scale+"px Georgia";
     context.fillStyle = "#bfd8debb";
@@ -451,17 +463,26 @@ function createSovereignMap(surface, geography, selectSector) {
         }
       }
       context.translate(cx,cy);
-      drawHub(sector,radius,bands[index],highlighted);
+      if (playback.live) {
+        circle(0,0,highlighted?14:9,"#071a2d",bands[index]);
+        circle(0,0,4,bands[index]);
+      } else drawHub(sector,radius,bands[index],highlighted);
       context.restore();
     });
     playback.sectors.forEach((sector,index)=>{
       const box = labelBoxes[index];
       context.save();
       context.translate(box.x,box.y);
-      drawLabel(sector,index,cardWidth,playback.editing>=0 ? index===playback.editing : index===selected);
+      const highlighted = playback.editing>=0 ? index===playback.editing : index===selected;
+      if (playback.live) playback.live.label(context,index,box,bands[index],highlighted);
+      else drawLabel(sector,index,cardWidth,highlighted);
       context.restore();
     });
-    drawCaption(width);
+    if (playback.live) {
+      context.save();
+      playback.live.draw(context,([x,y])=>[offsetX+x*scale,offsetY+y*scale],hubs,burst);
+      context.restore();
+    } else drawCaption(width);
   }
   function focus(index) {
     selected = index;
@@ -470,6 +491,20 @@ function createSovereignMap(surface, geography, selectSector) {
     panX = index < 0 ? 0 : (600-hubs[index][0])*ratio;
     panY = index < 0 ? 0 : (410-hubs[index][1])*ratio;
     draw();
+  }
+  function locate(clientX,clientY) {
+    const rect = surface.getBoundingClientRect();
+    const sx=clientX-rect.left, sy=clientY-rect.top;
+    if (!scale || sx<0 || sy<0 || sx>rect.width || sy>rect.height) return null;
+    const spot = [(sx-offsetX)/scale,(sy-offsetY)/scale];
+    const card = labelBoxes.findIndex(b=>Math.abs(sx-b.x)<b.width/2 && Math.abs(sy-b.y)<b.height/2);
+    if (card>=0) return {sector:card,point:hubs[card].slice(),card:true};
+    context.save();
+    context.resetTransform();
+    let sector = regions.findIndex(names=>names.some(name=>context.isPointInPath(districts.get(name),...spot,"evenodd")));
+    context.restore();
+    if (sector<0) sector=hubs.findIndex(([x,y])=>Math.hypot(spot[0]-x,spot[1]-y)*scale<18);
+    return sector<0 ? null : {sector,point:spot};
   }
   surface.onpointerdown = event => {
     if (!playback || event.button !== 0 || !event.isPrimary) return;
@@ -485,15 +520,7 @@ function createSovereignMap(surface, geography, selectSector) {
   surface.onpointerup = event => {
     if (!drag || !event.isPrimary) return;
     if (Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<5) {
-      const x = (event.offsetX-offsetX)/scale, y = (event.offsetY-offsetY)/scale;
-      let hit = labelBoxes.findIndex(box => Math.abs(event.offsetX-box.x)<box.width/2 && Math.abs(event.offsetY-box.y)<box.height/2);
-      if (hit < 0) hit = hubs.findIndex(([a,b])=>Math.hypot(x-a,y-b)<40);
-      if (hit < 0) {
-        context.save();
-        context.resetTransform();
-        hit = regions.findIndex(names => names.some(name => context.isPointInPath(districts.get(name),x,y,"evenodd")));
-        context.restore();
-      }
+      const hit = locate(event.clientX,event.clientY)?.sector ?? -1;
       selectSector(playback.editing>=0 ? hit : hit === selected ? -1 : hit);
     }
     drag = null;
@@ -501,7 +528,7 @@ function createSovereignMap(surface, geography, selectSector) {
   surface.onlostpointercapture = () => { drag = null; };
   new ResizeObserver(draw).observe(surface);
   return {
-    focus,
+    focus, locate,
     zoomBy(factor) {
       const next = Math.max(1,Math.min(3,zoom*factor));
       if (next === 1) { selectSector(-1); return; }

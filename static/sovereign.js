@@ -263,14 +263,14 @@ const openSovereign = (() => {
     map.focus(-1);
     setEditing(true);
     selectDraft(selected<0?0:selected);
-    if (!$("#sovereign").classList.contains("presenting")) $(".sd-workspace").scrollIntoView({block:"start"});
+    if (!$("#sovereign").classList.contains("presenting")) $("#sd-demo .sd-workspace").scrollIntoView({block:"start"});
   };
   region.onchange = () => selectDraft(Number(region.value));
   $("#sd-cancel").onclick = () => {
     draft = null;
     setEditing(false);
     focus(-1);
-    if (!$("#sovereign").classList.contains("presenting")) $(".sd-workspace").scrollIntoView({block:"start"});
+    if (!$("#sovereign").classList.contains("presenting")) $("#sd-demo .sd-workspace").scrollIntoView({block:"start"});
   };
   $("#sd-clear").onclick = () => {
     draft.orders.forEach(row=>row.fill(0));
@@ -507,10 +507,23 @@ const openSovereign = (() => {
     } catch(error) { out.textContent = error.message; }
     finally {studyRunning=false;submit.disabled=false;}
   };
+  const live = createLiveSandbox(request);
   async function open() {
+    if (!$("#sd-live").hidden) return live.open();
     if (!scenario) await newScenario();
     else paint(true);
   }
-  open.pause = () => { pause(); map?.stopEffects(); };
+  open.pause = () => { pause(); map?.stopEffects(); live.hide(); };
+  function switchMode(isLive) {
+    open.pause();
+    $("#sd-live").hidden = !isLive;
+    $("#sd-demo").hidden = isLive;
+    $("#sl-tab").setAttribute("aria-pressed",String(isLive));
+    $("#sd-tab").setAttribute("aria-pressed",String(!isLive));
+    workspaceContent.scrollTop = 0;
+    void open();
+  }
+  $("#sl-tab").onclick = () => switchMode(true);
+  $("#sd-tab").onclick = () => switchMode(false);
   return open;
 })();
