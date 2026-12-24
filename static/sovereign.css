@@ -1,6 +1,6 @@
 #sovereign{max-width:1800px;margin:auto}
-.sd-head,.sd-controls,#sd-setup,#sd-study-form,.sd-playback,.sd-title,.sd-name,.sd-load,.sd-overlay,.sd-legend{display:flex;align-items:center;gap:10px}
-.sd-head,.sd-controls,#sd-setup,#sd-study-form{align-items:end;flex-wrap:wrap}
+.sd-head,#sd-setup,#sd-study-form,.sd-playback,.sd-title,.sd-name,.sd-load,.sd-overlay,.sd-legend{display:flex;align-items:center;gap:10px}
+.sd-head,#sd-setup,#sd-study-form{align-items:end;flex-wrap:wrap}
 .sd-head{justify-content:space-between;align-items:center;margin-bottom:var(--gap)}
 .sd-head h1{font-size:clamp(23px,2vw,32px)}
 .sd-study p,.sd-muted,#sd-event{color:var(--muted);line-height:1.55;font-size:13px;margin:5px 0}
@@ -54,11 +54,7 @@
 .sd-load span:before{background:#ff836c}
 .sd-load span+span:before{background:#f3b444}
 #sd-event{margin:0;min-height:38px}
-.sd-orders,.sd-history,.sd-study{padding:var(--pad);margin-top:var(--gap)}
-.sd-orders summary{cursor:pointer;font-size:16px;font-weight:640}
-.sd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:20px;margin:16px 0}
-.sd-grid label{margin-top:8px;flex-direction:row;align-items:center;justify-content:space-between}
-.sd-grid input{width:74px}
+.sd-history,.sd-study{padding:var(--pad);margin-top:var(--gap)}
 .sd-history .table-scroll,#sd-study-output .table-scroll,#sd-study-form{margin:12px 0}
 #sd-study-output{margin-top:10px}
 @media(max-width:980px){
@@ -113,4 +109,64 @@
 @media(max-width:400px){
   .topbar .tab{font-size:10px}
   #sd-setup select{padding-inline:4px;font-size:12px}
+}
+#sd-edit{color:var(--accent);background:var(--tint);border-color:transparent}
+.sd-load small{font-size:11px;color:var(--muted)}
+.sd-operations.editing>:is(.sd-title,#sd-sectors,#sd-event){display:none}
+.sd-operations.editing #sd-metrics{display:none}
+#sd-editor{display:grid;gap:10px}
+#sd-editor .sd-title button{min-height:30px;padding-inline:10px}
+.sd-adjust,.sd-bearing{display:flex;align-items:center;gap:7px;min-height:38px}
+.sd-adjust>span,.sd-bearing{font-size:13px;font-weight:550}
+.sd-adjust small{margin-left:6px;font-size:11px;color:var(--muted)}
+.sd-adjust button{padding:0;width:34px;min-height:32px;font-size:18px}
+.sd-adjust button:first-of-type{margin-left:auto}
+.sd-adjust strong{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.sd-bearing{flex-direction:row;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0 9px;margin-bottom:5px}
+.sd-bearing select{height:32px;width:106px}
+.sd-edit-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sd-edit-actions button{flex:1;padding:0 7px;font-size:12px;min-height:34px}
+#sd-edit-note{font-size:12px;margin:0}
+@media(max-height:740px) and (min-width:881px){
+  #sd-editor{gap:6px}
+  .sd-adjust{min-height:35px}
+  .sd-adjust button{min-height:29px}
+  #sd-region{height:32px}
+  .sd-edit-actions button{font-size:11px}
+}
+@media(max-width:980px){
+  .sd-workspace:has(.editing) .sd-terrain{min-height:clamp(255px,42dvh,460px)}
+  .sd-workspace:has(.editing) .sd-playback{display:none}
+  .sd-workspace:has(.editing) .sd-progress{display:none}
+  #sd-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;grid-template-rows:repeat(3,auto);grid-auto-flow:column}
+  .sd-bearing{border:0;margin:0;padding:0}
+  .sd-adjust small{display:block;margin:0}
+  #sd-editor{gap:7px}
+}
+@media(max-width:530px){
+  #sd-fields{display:flex;flex-direction:column}
+  .sd-adjust small{display:inline;margin-left:5px}
+  .sd-playback{justify-content:center}
+  .sd-adjust{min-height:36px}
+}
+.sd-tool{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+.sd-tool select{height:32px;max-width:66%}
+.sd-load small{margin-left:auto}
+.sd-workspace:has(.editing) #sd-map{cursor:crosshair}
+@media(min-width:590px) and (max-width:980px){
+  .sd-workspace:has(.editing){grid-template-columns:minmax(0,1fr) 260px;gap:8px}
+  .sd-workspace:has(.editing) #sd-fields{display:flex;flex-direction:column}
+  .sd-workspace:has(.editing) .sd-operations{padding:8px 10px}
+  .sd-workspace:has(.editing) .sd-terrain{min-height:390px}
+  .sd-workspace:has(.editing) .sd-legend{inset:auto 5px 5px;gap:4px 10px;justify-content:center;font-size:10px;padding:6px}
+  .sd-workspace:has(.editing) .sd-zoom{top:6px;right:6px}
+  .sd-workspace:has(.editing) .sd-zoom button{width:28px;min-height:28px}
+  .sd-workspace:has(.editing) .sd-overlay{top:6px;left:6px;font-size:10px}
+  .sd-adjust{min-height:34px}
+  .sd-adjust button{min-height:28px;width:30px}
+  .sd-adjust>span,.sd-bearing,.sd-tool{font-size:12px}
+  #sd-region{height:32px}
+  #sd-editor{gap:5px}
+  .sd-edit-actions button{min-height:31px;padding:0 4px;font-size:11px}
+  #sd-edit-note{margin:0;font-size:11px}
 }

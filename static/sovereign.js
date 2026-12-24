@@ -1,6 +1,6 @@
 "use strict";
 const openSovereign = (() => {
-  const body = $("#sd-body"), status = $("#sd-status");
+  const status = $("#sd-status");
   const setup = $("#sd-setup"), studyForm = $("#sd-study-form");
   const labels = ["Interceptors", "Fighter readiness", "Ground readiness"];
   let scenario, busy = false, studyRunning = false;
@@ -23,11 +23,22 @@ const openSovereign = (() => {
   const play = $("#sd-play"), step = $("#sd-step"), speed = $("#sd-speed");
   const total = values => values.reduce((sum,n)=>sum+n,0);
   const complete = () => scenario && scenario.turn === scenario.rounds;
-  let map, selected = -1, proposal, inputs;
+  let map, selected = -1, proposal, draft, editedWave;
   let running = false, single = false, frame, previousTime, progress = 0;
   let manual = null;
 
   function focus(index) {
+    if (draft && busy) return;
+    if (draft && index>=0) {
+      selectDraft(index);
+      const action = $("#sd-tool").value;
+      if (action !== "select") {
+        const add = $("#sd-fields [data-add='"+action+"']");
+        if (add.disabled) $("#sd-edit-note").textContent = "Limit reached. Remove an allocation with − or choose another resource.";
+        else add.click();
+      }
+      return;
+    }
     selected = index;
     map.focus(index);
     [...$("#sd-sectors").children].forEach((card,i)=>card.setAttribute("aria-pressed",String(index===i)));
@@ -42,106 +53,216 @@ const openSovereign = (() => {
     play.disabled = !scenario || (busy && !running);
     step.disabled = !scenario || busy || running || finished;
     $("#sd-restart").disabled = busy || !scenario;
-    for (const field of setup.elements) field.disabled = busy;
-    for (const field of body.querySelectorAll("input,button")) field.disabled = busy || running || progress>0;
-    play.replaceChildren(icon(running?"pause":"play"),running?"Pause":finished?"Replay":progress?"Resume":"Play PPO");
-    $("#sd-state").textContent = finished?"Complete":running?"Running":busy?"Loading":progress?"Paused":"Ready";
+    for (const field of setup.elements) field.disabled = busy || Boolean(draft);
+    $("#sd-edit").disabled = busy || !scenario || finished;
+    for (const field of nodes("#sd-editor > select,#sd-editor .sd-title button,.sd-tool select,.sd-edit-actions button")) field.disabled = busy;
+    play.replaceChildren(icon(running?"pause":"play"),running?"Pause":finished?"Run PPO again":progress?"Resume":"Play PPO");
+    $("#sd-state").textContent = draft?"Editing":finished?"Complete":running?"Running":busy?"Loading":progress?"Paused":"Ready";
     $("#sd-state").classList.toggle("live",running);
     $("#sd-export").hidden = !finished;
-    if (scenario && !scenario.turn) {
-      $("#sd-event").textContent = running || progress ? "The map shows simulated loads and responses for each sector." :
-        "Select a sector to zoom in. Play PPO to run all ten rounds.";
-    }
-    $("#sd-orders").hidden = !scenario || finished;
   }
-  function paint() {
-    if (!scenario) return;
-    $("#sd-elapsed").style.width = (complete()?100:progress*100)+"%";
-    const phase = complete()?"Scenario complete":progress===0?"Awaiting wave":
-      progress<0.16?"Incoming wave":progress<0.63?"Responding":progress<0.88?"Checking overflow":"Resolving round";
-    if ($("#sd-phase").textContent !== phase) $("#sd-phase").textContent = phase;
-    map.render(scenario,manual || proposal?.orders,progress);
-  }
-  function showSectors() {
-    const orders = manual || proposal?.orders;
-    $("#sd-policy").textContent = complete()?"Final totals":manual?"Operator":orders?"Joint PPO":"";
-    const cards = scenario.sectors.map((sector,index) => {
-      const card = button("",()=>focus(selected===index?-1:index),"sd-zone");
-      card.setAttribute("aria-pressed",String(selected===index));
-      const name = el("span","sd-name");
-      name.append(el("strong","",sector.name),el("span","",sector.disruption+" disruption"));
-      card.append(name);
-      if (!complete()) {
-        const load = el("span","sd-load");
-        load.append(el("span","","Air "+sector.air),el("span","","Ground "+sector.ground));
-        card.append(load);
-        const units = orders ? orders.map(row=>row[index]) : ["–","–","–"];
-        card.append(el("span","sd-units",units[1]+" fighters · "+units[0]+" interceptors · "+units[2]+" support"));
-      }
-      return card;
-    });
-    $("#sd-sectors").replaceChildren(...cards);
-  }
-  function showOrders() {
-    const limits = [Math.min(4,scenario.inventory),scenario.fighters,scenario.ground];
-    const choices = el("div","sd-grid");
-    inputs = labels.map(()=>[]);
-    scenario.sectors.forEach((sector,j) => {
-      const group = el("section");
-      group.append(el("h3","",sector.name));
-      labels.forEach((name,i) => {
-        const label = el("label","",name);
-        const input = el("input");
-        Object.assign(input,{type:"number", min:0, max:limits[i], step:1, value:0, required:true});
-        input.setAttribute("aria-label",sector.name+" "+name);
-        inputs[i][j] = input;
-        label.append(input);
-        group.append(label);
-      });
-      choices.append(group);
-    });
-    const actions = el("div","sd-controls");
-    actions.append(button("Preview PPO allocation",()=>loadProposal(true)),
-      button("Apply allocations",()=>{
-        if (!inputs.flat().every(input=>input.reportValidity())) return;
-        const orders = inputs.map(row=>row.map(input=>input.valueAsNumber));
-        const exceeded = orders.findIndex((row,i)=>total(row)>limits[i]);
-        if (exceeded>=0) {
-          status.textContent = labels[exceeded]+" exceeds the limit of "+limits[exceeded]+".";
-          return;
-        }
-        manual = orders;
-        begin(true);
-      },"primary"));
-    body.replaceChildren(el("p","sd-muted","Total limits this round · "+limits[0]+" interceptors, "+
-      limits[1]+" fighters and "+limits[2]+" ground support. Readiness refreshes each round."),
-      choices,actions,el("p","sd-muted"));
-  }
-  function render() {
-    const {turn,rounds,inventory,sectors,history} = scenario;
-    $("#sd-round").textContent = "Round "+Math.min(turn+1,rounds)+" / "+rounds;
-    const metrics = [["Stock",inventory],["Air impact",complete()?"—":scenario.impact+"×"],
+  function showStatus(snapshot) {
+    const {sectors,complete:finished,covered,resolved,responding,hasPlan,inventory,spent} = snapshot;
+    const metrics = [["Interceptors",inventory],["Air impact",finished?"—":scenario.impact+"×"],
       ["Disruption",total(sectors.map(s=>s.disruption))]];
     $("#sd-metrics").replaceChildren(...metrics.map(([name,value])=>{
       const cell = el("div");
       cell.append(el("span","",name),el("strong","",value));
       return cell;
     }));
-    showSectors();
-    if (!complete()) showOrders();
+    $("#sd-policy").textContent = finished?"Final totals":manual?"Operator":hasPlan?"Joint PPO":"";
+    const cards = sectors.map((sector,index) => {
+      const card = button("",()=>focus(selected===index?-1:index),"sd-zone");
+      card.setAttribute("aria-pressed",String(selected===index));
+      const name = el("span","sd-name");
+      name.append(el("strong","",sector.name),el("span","",sector.disruption+" disruption"));
+      card.append(name);
+      if (!finished) {
+        const load = el("span","sd-load");
+        load.append(el("span","","Air "+sector.air),el("span","","Ground "+sector.ground));
+        load.append(el("small","",covered ? (resolved?"Overflow":"Remaining") : "From "+sector.direction));
+        card.append(load);
+        if (hasPlan) {
+          const {fighters,interceptors,support} = sector;
+          const fighterLabel = fighters===1?" fighter":" fighters";
+          const stockLabel = interceptors===1?" interceptor":" interceptors";
+          card.append(el("span","sd-units",fighters+fighterLabel+" · "+interceptors+stockLabel+" · "+support+" support"));
+        }
+      }
+      return card;
+    });
+    $("#sd-sectors").replaceChildren(...cards);
+    const event = $("#sd-event");
+    const last = scenario.history.at(-1);
+    const usage = n => n+(n===1?" interceptor":" interceptors");
+    if (finished) {
+      event.textContent = "All "+scenario.rounds+" rounds complete. "+inventory+" interceptors left.";
+    } else if (resolved) {
+      event.textContent = "Overflow · "+total(sectors.map(s=>s.air))+" air, "+total(sectors.map(s=>s.ground))+
+        " ground · +"+total(sectors.map(s=>s.added))+" disruption";
+    } else if (covered) {
+      event.textContent = total(sectors.map(s=>s.handled))+" load covered. "+
+        (sectors.some(s=>s.fighters)?"Fighters returning.":"");
+    } else if (responding) {
+      const extra = total(sectors.map(s=>Math.max(0,s.fighters+s.interceptors-s.air)+Math.max(0,s.support-s.ground)));
+      event.textContent = usage(spent)+" spent · "+(extra?extra+" allocations above demand":"All allocations within demand");
+    } else if (last) {
+      event.textContent = "Round "+last.turn+" · "+usage(total(last.orders[0]))+" spent · +"+total(last.disruption)+" disruption";
+    } else {
+      event.textContent = "Fighter and ground readiness renew each round. Only interceptors reduce stock.";
+    }
+  }
+  function paint(refresh=false) {
+    if (!scenario) return;
+    const snapshot = sovereignPlayback(scenario,draft || manual || proposal,draft?0:progress,draft?.wave || editedWave);
+    if (draft) snapshot.phase = "Editing "+scenario.sectors[Number(region.value)].name;
+    $("#sd-elapsed").style.width = (complete()?100:snapshot.progress*100)+"%";
+    const phase = $("#sd-phase");
+    if (refresh || phase.textContent !== snapshot.phase) {
+      phase.textContent = snapshot.phase;
+      showStatus(snapshot);
+    }
+    snapshot.editing = draft ? Number(region.value) : -1;
+    map.render(snapshot);
+  }
+  const region = $("#sd-region");
+  function setEditing(active) {
+    $("#sd-editor").hidden = !active;
+    $(".sd-operations").classList.toggle("editing",active);
+    for (const field of [play,step,$("#sd-restart"),$("#sd-edit"),speed]) field.hidden = active;
+    controls();
+    paint(true);
+  }
+  function selectDraft(index) {
+    region.value = String(index);
+    selected = index;
+    showEditor();
+  }
+  function showEditor() {
+    const i = Number(region.value);
+    const fields = $("#sd-fields");
+    fields.replaceChildren();
+    function adjust(label,values,limit,key) {
+      const shared = typeof key === "number";
+      const row = el("div","sd-adjust");
+      const available = shared ? limit-total(values) : limit-values[i];
+      const name = el("span","",label);
+      if (shared) name.append(el("small","",available+" left"));
+      const change = delta => {
+        values[i] += delta;
+        draft.usePPO = false;
+        showEditor();
+      };
+      const minus = button("−",()=>change(-1));
+      const plus = button("+",()=>change(1));
+      minus.setAttribute("aria-label","Remove "+label);
+      plus.setAttribute("aria-label","Add "+label);
+      plus.dataset.add = key;
+      minus.disabled = busy || values[i]===0;
+      plus.disabled = busy || available===0;
+      row.append(name,minus,el("strong","",values[i]),plus);
+      fields.append(row);
+    }
+    adjust("Air load",draft.wave.air,5,"air");
+    adjust("Ground load",draft.wave.ground,3,"ground");
+    const bearing = el("label","sd-bearing","Air approach from");
+    const direction = el("select");
+    for(const point of compass) direction.add(new Option(point,point));
+    direction.value = draft.wave.directions[i];
+    direction.disabled = busy;
+    direction.onchange = () => {
+      draft.wave.directions[i] = direction.value;
+      paint(true);
+    };
+    bearing.append(direction);
+    fields.append(bearing);
+    const limits = [Math.min(4,scenario.inventory),scenario.fighters,scenario.ground];
+    labels.forEach((label,row)=>adjust(label,draft.orders[row],limits[row],row));
+    $("#sd-edit-note").textContent = draft.usePPO ? "PPO proposal for all three sectors. Edit any count to take control." :
+      "Direction changes the animation. Run round starts this wave from the beginning.";
+    paint(true);
+  }
+  $("#sd-edit").onclick = () => {
+    pause();
+    const wave = editedWave || {
+      air:scenario.sectors.map(s=>s.air),ground:scenario.sectors.map(s=>s.ground),
+      directions:scenario.sectors.map((_,i)=>defaultBearing(scenario,i))
+    };
+    const orders = (manual || proposal)?.orders || labels.map(()=>[0,0,0]);
+    draft = structuredClone({wave,orders,usePPO:false});
+    region.replaceChildren(...scenario.sectors.map((s,i)=>new Option(s.name,i)));
+    $("#sd-tool").value = "select";
+    map.focus(-1);
+    setEditing(true);
+    selectDraft(selected<0?0:selected);
+    $(".sd-workspace").scrollIntoView({block:"start"});
+  };
+  region.onchange = () => selectDraft(Number(region.value));
+  $("#sd-cancel").onclick = () => {
+    draft = null;
+    setEditing(false);
+    focus(-1);
+    $(".sd-workspace").scrollIntoView({block:"start"});
+  };
+  $("#sd-clear").onclick = () => {
+    draft.orders.forEach(row=>row.fill(0));
+    draft.usePPO = false;
+    showEditor();
+  };
+  async function confirmDraft(apply) {
+    if (busy || !draft) return;
+    status.textContent = "";
+    busy = true;
+    controls();
+    showEditor();
+    const usePPO = !apply || draft.usePPO;
+    try {
+      const result = await request(usePPO?"recommend":"preview",{
+        turn:scenario.turn,wave:draft.wave,orders:draft.orders
+      });
+      if (!result.airOverflow) throw new Error("Reload the simulator to update the playback data.");
+      if (!apply) {
+        draft.orders = result.orders;
+        draft.usePPO = true;
+        return;
+      }
+      editedWave = draft.wave;
+      manual = usePPO ? null : result;
+      proposal = usePPO ? result : null;
+      draft = null;
+      progress = 0;
+      setEditing(false);
+      focus(-1);
+      $("#sd-map").scrollIntoView({block:"center"});
+    } catch(error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      busy = false;
+      controls();
+      if (draft) {
+        showEditor();
+        if (status.textContent) $("#sd-edit-note").textContent = status.textContent;
+      }
+    }
+    await begin(true);
+  }
+  $("#sd-suggest").onclick = () => confirmDraft(false);
+  $("#sd-apply").onclick = () => confirmDraft(true);
+  function render() {
+    const {turn,rounds,history} = scenario;
+    $("#sd-round").textContent = "Round "+Math.min(turn+1,rounds)+" / "+rounds;
     const last = history.at(-1);
-    if (last) $("#sd-event").textContent = "Round "+last.turn+" · "+total(last.orders[0])+
-      " interceptors used · +"+total(last.disruption)+" disruption";
     const report = $("#sd-history");
     report.replaceChildren();
     if (last) {
       const log = el("section","panel sd-history");
       log.append(el("h2","","Round log"),resultTable(["Round","Allocation","Interceptors","Air overflow","Ground overflow","Disruption"],
-        [...history].reverse().map(row=>[row.turn,row.source==="auto"?"Joint PPO":"Operator",
+        [...history].reverse().map(row=>[row.turn,(row.source==="auto"?"Joint PPO":"Operator")+(row.wave?" · edited wave":""),
           total(row.orders[0]),total(row.airOverflow),total(row.groundOverflow),total(row.disruption)])));
       report.append(log);
     }
-    paint();
+    paint(true);
     controls();
   }
   function pause() {
@@ -154,20 +275,18 @@ const openSovereign = (() => {
     pause();
     status.textContent = error.message;
   }
-  async function loadProposal(fill=false) {
+  async function loadProposal() {
     if (busy || complete()) return;
     status.textContent = "";
     busy = true;
     controls();
     try {
-      proposal ||= await request("recommend",{turn:scenario.turn});
-      if (fill) {
-        proposal.orders.forEach((row,i)=>row.forEach((value,j)=>{ inputs[i][j].value=value; }));
-        body.lastChild.textContent = "PPO checkpoint "+proposal.checkpointStep.toLocaleString()+" of "+
-          proposal.steps.toLocaleString()+" simulated steps on "+proposal.gpu+".";
+      proposal ||= await request("recommend",{turn:scenario.turn,wave:editedWave});
+      if (!proposal.airOverflow) {
+        proposal = null;
+        throw new Error("Reload the simulator to update the playback data.");
       }
-      showSectors();
-      paint();
+      paint(true);
     } catch(error) { fail(error); }
     finally { busy=false; controls(); }
   }
@@ -175,14 +294,14 @@ const openSovereign = (() => {
     busy = true;
     controls();
     try {
-      scenario = await request(manual?"advance":"auto",{turn:scenario.turn,orders:manual});
+      scenario = await request(manual?"advance":"auto",{turn:scenario.turn,orders:(manual || proposal).orders,wave:editedWave});
       progress = 0;
-      proposal = manual = null;
+      proposal = manual = editedWave = null;
       if (single || complete()) pause();
       render();
     } catch(error) {
       progress = 0;
-      manual = null;
+      manual = proposal = editedWave = null;
       fail(error);
       render();
       return;
@@ -199,7 +318,8 @@ const openSovereign = (() => {
     else frame = requestAnimationFrame(tick);
   }
   async function begin(oneRound) {
-    if (busy || complete() || page!=="sovereign" || document.hidden) return;
+    if (busy || complete() || draft) return;
+    if (page!=="sovereign" || document.hidden) { pause(); return; }
     status.textContent = "";
     running = true;
     single = oneRound;
@@ -207,7 +327,7 @@ const openSovereign = (() => {
     if (!manual && !proposal) await loadProposal();
     if (!running) return;
     controls();
-    showSectors();
+    paint(true);
     frame = requestAnimationFrame(tick);
   }
   async function start(config, replay=false) {
@@ -223,7 +343,7 @@ const openSovereign = (() => {
       }
       scenario = await request("start",config);
       progress = 0;
-      manual = proposal = null;
+      manual = proposal = editedWave = null;
       focus(-1);
       render();
     } catch(error) { fail(error); return; }
@@ -240,7 +360,7 @@ const openSovereign = (() => {
   play.onclick = () => {
     if (running) pause();
     else if (complete()) void restart(true);
-    else void begin(Boolean(manual));
+    else void begin(progress>0 || editedWave ? single : false);
   };
   step.onclick = () => begin(true);
   $("#sd-restart").onclick = () => restart();

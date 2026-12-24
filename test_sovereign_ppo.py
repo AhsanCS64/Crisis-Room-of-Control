@@ -38,6 +38,59 @@ class SovereignPPOTests(TestCase):
         for sim, orders in zip(scenarios, expected):
             self.assertEqual(sim.orders(ppo_orders(sim, exported)), orders)
 
+    def test_wave_edits_preview_cancel_validation_and_commit(self):
+        from sovereign import Scenario
+
+        sim = Scenario(44, "standard", "escalating")
+        runs = {"sovereign": sim}
+        original = sim.waves.copy()
+        wave = dict(air=[0, 0, 0], ground=[0, 0, 0], directions=["NW", "S", "W"])
+
+        def request(action, **data):
+            item = dict(path="/api/sovereign", data=dict(action=action, turn=0, wave=wave, **data))
+            return execute(item, runs, [])["value"]
+
+        preview = request("recommend")
+        self.assertEqual(preview["disruption"], [0, 0, 0])
+        self.assertEqual(sim.waves, original)
+        with self.assertRaises(ValueError):
+            request("advance", orders=[[5, 0, 0], [0]*3, [0]*3])
+        wave["ground"][1] = 4
+        with self.assertRaises(ValueError):
+            request("recommend")
+        wave["ground"][1] = 0
+        self.assertEqual(sim.waves, original)
+        self.assertEqual(sim.turn, 0)
+        state = request("auto", orders=preview["orders"])
+        self.assertEqual(state["history"][0]["wave"], wave)
+        self.assertEqual(state["history"][0]["disruption"], [0, 0, 0])
+        self.assertEqual(runs["sovereign"].waves[1:], original[1:])
+
+    def test_manual_preview_includes_surplus_and_does_not_spend_twice(self):
+        from sovereign import Scenario
+
+        sim = Scenario(44, "standard", "escalating")
+        sim.waves[0] = ([1, 0, 3], [0, 1, 2])
+        sim.impacts[0] = 4
+        orders = [[0, 1, 1], [2, 1, 0], [0, 2, 1]]
+        runs = {"sovereign": sim}
+
+        def request(action):
+            item = dict(path="/api/sovereign", data=dict(action=action, turn=0, orders=orders))
+            return execute(item, runs, [])["value"]
+
+        preview = request("preview")
+        self.assertEqual(preview["airOverflow"], [0, 0, 2])
+        self.assertEqual(preview["groundOverflow"], [0, 0, 1])
+        self.assertEqual(preview["disruption"], [0, 0, 18])
+        self.assertEqual((sim.turn, sim.inventory, sim.history), (0, 13, []))
+        result = request("advance")
+        self.assertEqual(result["inventory"], 11)
+        self.assertEqual(result["history"], [dict(source="advance", **preview)])
+        with self.assertRaisesRegex(ValueError, "advanced or ended"):
+            request("advance")
+        self.assertEqual(sim.inventory, 11)
+
     def test_preview_autoplay_and_paired_benchmark(self):
         from sovereign import load_ppo_model
 
@@ -54,7 +107,8 @@ class SovereignPPOTests(TestCase):
             self.assertEqual(preview["checkpointStep"], int(model["checkpoint_steps"]))
             self.assertEqual(runs["sovereign"].turn, turn)
             state = request("auto", turn=turn)
-            self.assertEqual(state["history"][-1]["orders"], preview["orders"])
+            for key in ("turn", "orders", "impact", "airOverflow", "groundOverflow", "disruption"):
+                self.assertEqual(state["history"][-1][key], preview[key])
 
         rows = request("study", seed=14000, count=2, tier="standard", profile="escalating")
         self.assertEqual(len(rows), 8)

@@ -276,7 +276,7 @@
               <button id="sd-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
               <button id="sd-fit" aria-label="Show all sectors" title="Show all sectors"><i data-icon="expand"></i></button>
             </div>
-            <div class="sd-legend"><span>Air</span><span>Ground</span><span>Fighters</span><span>Interceptors</span><span>Support</span></div>
+            <div class="sd-legend"><span>Air load</span><span>Ground</span><span>Fighters</span><span>Interceptors</span><span>Support</span></div>
           </div>
           <div class="sd-progress"><div id="sd-elapsed"></div></div>
           <div class="sd-playback">
@@ -284,21 +284,39 @@
             <button id="sd-step" disabled title="Run one round with PPO"><i data-icon="step-forward"></i>Step</button>
             <button id="sd-restart" aria-label="Restart scenario" title="Restart scenario"><i data-icon="rotate-ccw"></i></button>
             <select id="sd-speed" aria-label="Simulation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+            <button id="sd-edit" disabled>Edit round</button>
             <span id="sd-phase"></span>
           </div>
         </section>
         <aside class="panel sd-operations">
           <div id="sd-metrics"></div>
+          <div id="sd-editor" hidden>
+            <div class="sd-title"><h2>Edit round</h2><button id="sd-cancel">Cancel</button></div>
+            <select id="sd-region" aria-label="Edit sector"></select>
+            <label class="sd-tool">Map click
+              <select id="sd-tool">
+                <option value="select">Select sector</option>
+                <option value="0">Add interceptor</option>
+                <option value="1">Add fighter</option>
+                <option value="2">Add support</option>
+                <option value="air">Add air load</option>
+                <option value="ground">Add ground load</option>
+              </select>
+            </label>
+            <div id="sd-fields"></div>
+            <div class="sd-edit-actions">
+              <button id="sd-clear">Clear orders</button>
+              <button id="sd-suggest">Use PPO</button>
+              <button class="primary" id="sd-apply">Run round</button>
+            </div>
+            <p class="sd-muted" id="sd-edit-note" role="status"></p>
+          </div>
           <div class="sd-title"><h2>Sector status</h2><span id="sd-policy"></span></div>
           <div id="sd-sectors"></div>
           <div id="sd-event" role="status"></div>
           <button id="sd-export" hidden>Export run</button>
         </aside>
       </div>
-      <details class="panel sd-orders" id="sd-orders">
-        <summary>Review and edit allocations</summary>
-        <div id="sd-body"></div>
-      </details>
       <div id="sd-history"></div>
       <section class="panel sd-study"><h2>Policy benchmark</h2><p>Compare Joint PPO, interceptor Q-learning, imitation, and priority on the same evaluation seeds at the selected tier and impact profile. Lower disruption is better.</p>
         <form id="sd-study-form">

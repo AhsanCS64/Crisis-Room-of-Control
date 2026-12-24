@@ -1,5 +1,43 @@
 "use strict";
 
+// The server resolves the wave. The timeline only controls when to reveal each result.
+const waveTiming = {response:0.16, coverage:0.55, impact:0.8, ready:0.95};
+
+const compass = ["N","NE","E","SE","S","SW","W","NW"];
+function defaultBearing(state,index) {
+  // Only the display uses the direction. The policy observes per-sector counts.
+  return compass[(state.seed+state.turn*3+index*2)%compass.length];
+}
+
+function sovereignPlayback(state, plan, progress, wave) {
+  const complete = state.turn === state.rounds;
+  const responding = Boolean(plan) && progress >= waveTiming.response;
+  const covered = Boolean(plan) && progress >= waveTiming.coverage;
+  const resolved = Boolean(plan) && progress >= waveTiming.impact;
+  const ready = progress >= waveTiming.ready;
+  const spent = responding ? plan.orders[0].reduce((sum,n)=>sum+n,0) : 0;
+  const sectors = state.sectors.map((sector,index) => {
+    const [interceptors,fighters,support] = plan ? plan.orders.map(row=>row[index]) : [0,0,0];
+    const incomingAir = wave?.air[index] ?? sector.air;
+    const incomingGround = wave?.ground[index] ?? sector.ground;
+    const direction = wave?.directions[index] ?? defaultBearing(state,index);
+    const air = covered ? plan.airOverflow[index] : incomingAir;
+    const ground = covered ? plan.groundOverflow[index] : incomingGround;
+    const added = resolved ? plan.disruption[index] : 0;
+    return {...sector,air,ground,direction,interceptors,fighters,support,added,
+      disruption:sector.disruption+added,handled:incomingAir+incomingGround-air-ground};
+  });
+  let phase = "Wave preview";
+  if (complete) phase = "Scenario complete";
+  else if (ready) phase = "Readiness restored";
+  else if (resolved) phase = "Round outcome";
+  else if (covered) phase = "Remaining load";
+  else if (responding) phase = "Responding";
+  else if (progress>0) phase = "Incoming wave";
+  return {sectors,phase,progress,complete,covered,resolved,responding,ready,spent,
+    inventory:state.inventory-spent,hasPlan:Boolean(plan)};
+}
+
 // Geography provides context only. The policy observes three aggregate sectors.
 function createSovereignMap(surface, geography, selectSector) {
   const context = surface.getContext("2d");
@@ -20,7 +58,7 @@ function createSovereignMap(surface, geography, selectSector) {
     brush.fillStyle = bands[index]+"5e";
     for (const name of names) brush.fill(districts.get(name),"evenodd");
   });
-  let scenario, orders, progress = 0, selected = -1;
+  let playback, selected = -1;
   let scale, offsetX, offsetY, zoom = 1, panX = 0, panY = 0, drag;
   function fitScale() {
     return Math.min((surface.clientWidth-24)/620,(surface.clientHeight-40)/760);
@@ -32,66 +70,80 @@ function createSovereignMap(surface, geography, selectSector) {
     if (stroke) { context.strokeStyle = stroke; context.stroke(); }
   }
   const plane = new Path2D("M11 0 L2 -2 L-4 -9 L-6 -9 L-4 -2 L-9 -3 L-7 0 L-9 3 L-4 2 L-6 9 L-4 9 L2 2 Z");
-  const vehicle = new Path2D("M8 0 L0 -7 L-8 0 L0 7 Z");
-  const dart = new Path2D("M10 0 L-6 -3 L-4 0 L-6 3 Z");
-  function marker(x,y,angle,kind) {
+  const incoming = new Path2D("M-8 0 L6 -7 L3 0 L6 7 Z");
+  const interceptor = new Path2D("M9 0 L-5 -4 L-3 0 L-5 4 Z");
+
+  function symbol(shape,x,y,angle,color) {
     context.save();
     context.translate(x,y);
     context.rotate(angle);
-    context.scale(1/scale,1/scale);
     context.lineWidth = 2;
     context.strokeStyle = "#071827";
-    context.fillStyle = colors[kind];
-    const shape = kind === "interceptor" ? dart : kind === "ground" || kind === "support" ? vehicle : plane;
+    context.fillStyle = color;
     context.stroke(shape);
     context.fill(shape);
-    if (shape === vehicle) circle(0,0,2.5,"#142d37");
     context.restore();
   }
-  function drawTrack(index, ground, unit, count, response) {
-    const [x,y] = hubs[index];
-    const heading = ground ? Math.PI : 0;
-    const angle = heading + (unit-(count-1)/2)*0.31 + Math.sin(scenario.seed+scenario.turn*7+index)*0.14;
-    const dx = Math.cos(angle), dy = Math.sin(angle);
-    const distance = 175;
-    const type = ground ? "ground" : "air";
-    const meet = distance*0.41;
-    const end = response ? meet : 0;
-    const finish = response ? 0.63 : 0.88;
-    const remaining = Math.max(0,1-progress/finish);
-    const radius = end + (distance-end)*remaining;
-    const px = x+dx*radius, py = y+dy*radius;
-    if (progress < finish) {
-      context.lineWidth = 1.3/scale;
-      context.setLineDash([4/scale,5/scale]);
-      context.strokeStyle = colors[type]+"99";
-      context.beginPath(); context.moveTo(px,py); context.lineTo(x,y); context.stroke();
-      context.setLineDash([]);
-      context.strokeStyle = colors[type]+"bd";
-      context.beginPath(); context.moveTo(px,py); context.lineTo(px+dx*23,py+dy*23); context.stroke();
-      marker(px,py,angle+Math.PI,type);
-      if (response && progress > 0.16) {
-        const travelled = meet*(progress-0.16)/(finish-0.16);
-        const rx = x+dx*travelled, ry = y+dy*travelled;
-        context.strokeStyle = colors[response];
-        context.beginPath(); context.moveTo(x,y); context.lineTo(rx,ry); context.stroke();
-        marker(rx,ry,angle,response);
-      }
-    } else {
-      const pulse = (progress-finish)/0.12;
-      if (pulse < 1) {
-        const color = response ? colors.support : colors.air;
-        context.save();
-        context.globalAlpha = 1-pulse;
-        context.lineWidth = 2/scale;
-        circle(px,py,(6+pulse*28)/scale,color+"55",color);
-        context.restore();
-      }
-    }
+  function countBadge(x,y,count,color,rotation=0) {
+    circle(x,y,8,"#071b30",color);
+    context.fillStyle = color;
+    context.font = "700 10px Inter, sans-serif";
+    context.save();
+    context.translate(x,y);
+    context.rotate(-rotation);
+    context.fillText(count,0,3.5);
+    context.restore();
   }
+
+  // Each symbol represents a group. Keep aircraft, incoming load and ground
+  // readiness in separate display lanes even at the smallest map scale.
+  function drawWave(sector,span) {
+    const {progress,responding,covered,resolved,ready} = playback;
+    const {response,coverage,impact,ready:restored} = waveTiming;
+    const outbound = Math.max(0,Math.min(1,(progress-response)/(coverage-response)));
+    const returning = Math.max(0,Math.min(1,(progress-coverage)/(restored-coverage)));
+    const shown = progress>0 && !ready;
+    const angleFromEast = (compass.indexOf(sector.direction)-2)*Math.PI/4;
+    context.save();
+    context.rotate(angleFromEast);
+    if (sector.fighters) {
+      // Fighters are renewable readiness. They stay on patrol until the return phase.
+      const turn = Math.PI*2*(outbound+returning)/2;
+      const radius = span*0.25;
+      const x = -span+radius*(1-Math.cos(turn));
+      const y = -10*Math.sin(turn);
+      const angle = Math.atan2(-10*Math.cos(turn),radius*Math.sin(turn));
+      if (shown && responding) {
+        context.strokeStyle = "#68edff80";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.ellipse(-span+radius,0,radius,10,0,0,Math.PI*2);
+        context.stroke();
+      }
+      symbol(plane,x,y,angle,colors.fighter);
+      countBadge(x-15,y,sector.fighters,colors.fighter,angleFromEast);
+    }
+    if (sector.air && !resolved) {
+      const t = covered ? (progress-coverage)/(impact-coverage) : progress/coverage;
+      const x = covered ? 17+(1-t)*(span*0.7-17) : span*(1.08-0.38*t);
+      context.strokeStyle = colors.air+"99";
+      context.beginPath();context.moveTo(x+8,0);context.lineTo(x+22,0);context.stroke();
+      symbol(incoming,x,0,0,colors.air);
+      countBadge(x+15,0,sector.air,colors.air,angleFromEast);
+    }
+    if (sector.interceptors && !covered) {
+      const x = 11+outbound*span*0.32;
+      symbol(interceptor,x,-19,0,colors.interceptor);
+      countBadge(x-14,-19,sector.interceptors,colors.interceptor,angleFromEast);
+    }
+    context.restore();
+    // Ground totals stay attached to the sector label while the air group moves.
+
+  }
+
   function draw() {
     const width = surface.clientWidth, height = surface.clientHeight;
-    if (!scenario || !width || !height) return;
+    if (!playback || !width || !height) return;
     const pixel = Math.min(window.devicePixelRatio || 1,2);
     if (surface.width !== Math.round(width*pixel) || surface.height !== Math.round(height*pixel)) {
       surface.width = Math.round(width*pixel);
@@ -141,40 +193,27 @@ function createSovereignMap(surface, geography, selectSector) {
         occupied.push([x,y,half]);
       }
     }
-    const complete = scenario.turn === scenario.rounds;
-    scenario.sectors.forEach((sector,index) => {
-      const [x,y] = hubs[index];
-      context.lineWidth = 1.5/scale;
-      const tint = bands[index];
-      circle(x,y,76,tint+"28",index===selected?"#fff":tint+"aa");
-      if (!complete) {
-        circle(x,y,76*((progress*3)%1),null,tint+"80");
-        for (let j=0;j<sector.air;j++) {
-          let response;
-          if (orders && j<orders[1][index]) response="fighter";
-          else if (orders && j<orders[1][index]+orders[0][index]) response="interceptor";
-          drawTrack(index,false,j,sector.air,response);
-        }
-        for (let j=0;j<sector.ground;j++) {
-          drawTrack(index,true,j,sector.ground,orders && j<orders[2][index] ? "support" : null);
-        }
-      }
-    });
-    scenario.sectors.forEach((sector,index) => {
+    const span = Math.min(80,Math.max(38,scale*86),width*0.16);
+    playback.sectors.forEach((sector,index) => {
       const [x,y] = hubs[index];
       context.save();
       context.translate(x,y);
       context.scale(1/scale,1/scale);
       context.lineWidth = 1.5;
-      circle(0,0,8,"#0a2639","#fff");
-      circle(0,0,4,bands[index]);
+      const tint = bands[index];
+      const ring = Math.min(50,66*scale);
+      const highlighted = playback.editing>=0 ? index===playback.editing : index===selected;
+      circle(0,0,ring,tint+"22",highlighted?"#fff":tint+"95");
+      circle(0,0,7,"#0a2639","#fff");
+      circle(0,0,3.5,tint);
+
       const side = index===1 ? 1 : -1;
-      const outside = width>520 && zoom<1.45;
-      const labelX = outside ? side*Math.min(width/2-98, 345*scale+66)+(600-x)*scale : 0;
-      const labelY = outside ? -Math.min(42,48*scale) : 28;
-      if(outside) {
+      const outside = width>520;
+      const labelX = side*(width/2-(outside ? 86 : 58))+width/2-offsetX-x*scale;
+      const labelY = outside ? -Math.min(25,35*scale) : 24;
+      if(outside && y*scale+offsetY>0 && y*scale+offsetY<height) {
         context.beginPath();
-        context.moveTo(0,-9);
+        context.moveTo(0,-8);
         context.lineTo(34*side,labelY);
         context.lineTo(labelX,labelY);
         context.strokeStyle = bands[index]+"ba";
@@ -185,14 +224,38 @@ function createSovereignMap(surface, geography, selectSector) {
       context.font = "600 "+(width<530 ? 11 : 13)+"px Inter, sans-serif";
       const w = context.measureText(sector.name).width+24;
       labelBoxes[index] = {x:offsetX+x*scale+labelX,y:offsetY+y*scale+labelY,width:w};
-      context.fillStyle = "#071b30f5";
+      context.fillStyle = highlighted ? "#174884" : "#071b30f5";
       context.beginPath(); context.roundRect(-w/2,-14,w,28,6); context.fill();
-      context.strokeStyle = bands[index];
+      context.strokeStyle = highlighted ? "#fff" : bands[index];
       context.lineWidth = 1;
       context.stroke();
       context.fillStyle = "#fff";
       context.fillText(sector.name,0,5);
+      if (playback.resolved) {
+        const value = sector.added ? "+"+sector.added+" disruption" : "Clear";
+        context.font = "650 11px Inter, sans-serif";
+        context.fillStyle = "#061a2ef5";
+        context.beginPath();
+        context.roundRect(-w/2,16,w,19,5);
+        context.fill();
+        context.fillStyle = sector.added ? colors.air : colors.support;
+        context.fillText(value,0,29);
+      } else if (!playback.complete) {
+        if (sector.ground) countBadge(-12,24,sector.ground,colors.ground);
+        if (sector.support) countBadge(12,24,sector.support,colors.support);
+      }
       context.restore();
+      if (!playback.complete) {
+        context.save();
+        context.translate(x,y);
+        context.scale(1/scale,1/scale);
+        // Keep overview symbols within their own sector row, including vertical approaches.
+        const room = Math.min(...hubs.filter(hub=>hub!==hubs[index]).map(hub=>Math.abs(hub[1]-y)*scale));
+        const symbolScale = Math.max(0.66,Math.min(1,room/(2.2*span+44)));
+        context.scale(symbolScale,symbolScale);
+        drawWave(sector,span);
+        context.restore();
+      }
     });
   }
   function focus(index) {
@@ -204,7 +267,7 @@ function createSovereignMap(surface, geography, selectSector) {
     draw();
   }
   surface.onpointerdown = event => {
-    if (!scenario || event.button !== 0 || !event.isPrimary) return;
+    if (!playback || event.button !== 0 || !event.isPrimary) return;
     surface.setPointerCapture(event.pointerId);
     drag = {x:event.clientX, y:event.clientY, panX, panY};
   };
@@ -226,7 +289,7 @@ function createSovereignMap(surface, geography, selectSector) {
         hit = regions.findIndex(names => names.some(name => context.isPointInPath(districts.get(name),x,y,"evenodd")));
         context.restore();
       }
-      selectSector(hit === selected ? -1 : hit);
+      selectSector(playback.editing>=0 ? hit : hit === selected ? -1 : hit);
     }
     drag = null;
   };
@@ -242,10 +305,8 @@ function createSovereignMap(surface, geography, selectSector) {
       zoom = next;
       draw();
     },
-    render(state, plan, fraction) {
-      scenario = state;
-      orders = plan;
-      progress = fraction;
+    render(snapshot) {
+      playback = snapshot;
       draw();
     },
   };
