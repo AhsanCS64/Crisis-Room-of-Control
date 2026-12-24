@@ -11,6 +11,23 @@ const liveKinds = {
 };
 const liveResources = ["interceptor","fighter","support"];
 const emptyOrders = ()=>[[0,0,0],[0,0,0],[0,0,0]];
+const arrivalTolerance = 1e-5; // Matches the live observation's arrival groups.
+
+function approachOrigin(kind, point, direction, distance=128) {
+  const bearing=compass.indexOf(direction)*Math.PI/4;
+  if(liveKinds[kind].lane==="air") return [point[0]+Math.sin(bearing)*distance,point[1]-Math.cos(bearing)*distance];
+  return [point[0]-94,point[1]+44];
+}
+
+function travellingPosition(piece,time) {
+  if(piece.at===null || time>=piece.at) return piece.point;
+  const progress=(time-piece.departed)/(piece.at-piece.departed);
+  if(piece.via) {
+    const left=1-progress;
+    return piece.from.map((value,i)=>left*left*value+2*left*progress*piece.via[i]+progress*progress*piece.point[i]);
+  }
+  return piece.from.map((value,i)=>value+(piece.point[i]-value)*progress);
+}
 
 class LiveBoard {
   constructor(config) {
@@ -52,6 +69,19 @@ class LiveBoard {
     }
     return orders;
   }
+  redirect(piece,point,direction) {
+    const from=travellingPosition(piece,this.time);
+    const distance=Math.hypot(from[0]-point[0],from[1]-point[1]);
+    const via=liveKinds[piece.kind].lane==="air"?approachOrigin(piece.kind,point,direction,distance/2):null;
+    Object.assign(piece,{from,point,via,departed:this.time});
+  }
+  setDirection(sector,direction) {
+    if(this.directions[sector]===direction) return;
+    this.directions[sector]=direction;
+    for(const piece of this.pieces) {
+      if(piece.sector===sector && liveKinds[piece.kind].lane==="air") this.redirect(piece,piece.point,direction);
+    }
+  }
   place(kind,location,direction,existing) {
     const {sector,point} = location;
     const {lane,row,delay} = liveKinds[kind];
@@ -61,27 +91,37 @@ class LiveBoard {
       const n = others.filter(p=>p.sector===sector && liveKinds[p.kind].lane===lane).length;
       const limit = lane==="air"?5:3;
       if (n>=limit) return "Sector full · up to "+limit+" "+lane+" units.";
-      if (lane==="air" && (!existing || existing.sector!==sector)) this.directions[sector]=direction;
+      if (lane==="air" && n===0 && existing?.sector!==sector) this.directions[sector]=direction;
     } else {
       const count = others.filter(p=>p.kind===kind).length;
-      const occupied = this.cooldowns.filter(c=>c.row===row && !others.some(p=>p.id===c.id)).length;
+      const occupied = this.cooldowns.filter(c=>c.row===row && (!existing || c.id!==existing.id) &&
+        !others.some(p=>p.id===c.id)).length;
       if (count+occupied>=Math.min(4,this.stock[row])) return "No more "+liveKinds[kind].name.toLowerCase()+" units available.";
       this.auto=false;
     }
-    if (existing) Object.assign(existing,{point,sector,offset:null});
-    else this.pieces.push({kind,sector,point,id:++this.serial,at:delay?this.time+delay:null});
+    if (existing) {
+      if(lane) this.redirect(existing,point,this.directions[sector]);
+      Object.assign(existing,{point,sector});
+    } else {
+      const at=delay?this.time+delay:null;
+      const from=lane?approachOrigin(kind,point,this.directions[sector]):point;
+      this.pieces.push({kind,sector,point,id:++this.serial,at,from,departed:this.time});
+    }
     return "";
   }
   airCost(i) {
     return 2*this.config.exposure[i][compass.indexOf(this.directions[i])];
   }
   // A coverage snapshot for the UI, never an instruction to resolve a future event.
+  incoming() {
+    return this.pieces.filter(p=>p.at!==null).sort((a,b)=>a.at-b.at || a.id-b.id);
+  }
   coverage(orders, nextOnly=false) {
     const slots=orders.map(row=>row.slice());
     const assignments=new Map(),used=emptyOrders();
     let exposed=0;
-    const incoming=this.pieces.filter(p=>p.at!==null).sort((a,b)=>a.at-b.at || a.id-b.id);
-    const considered = nextOnly ? incoming.filter(p=>Math.abs(p.at-incoming[0].at)<1e-5) : incoming;
+    const incoming=this.incoming();
+    const considered = nextOnly ? incoming.filter(p=>p.at-incoming[0].at<arrivalTolerance) : incoming;
     for(const p of considered) {
       const air=liveKinds[p.kind].lane==="air";
       const row=(air?[1,0]:[2]).find(r=>slots[r][p.sector]>0);
@@ -96,7 +136,7 @@ class LiveBoard {
   }
   // A single allocation covers all arrivals at the same instant. Only then replan.
   advance(seconds,orders) {
-    const first = this.pieces.filter(p=>p.at!==null).sort((a,b)=>a.at-b.at || a.id-b.id)[0];
+    const first = this.incoming()[0];
     const readyAt = Math.min(...this.cooldowns.map(c=>c.until));
     this.time = Math.min(this.time+seconds,readyAt,first?.at??Infinity);
     if (readyAt<=this.time) {
@@ -104,8 +144,8 @@ class LiveBoard {
       return [];
     }
     if (!first || first.at>this.time || !orders) return null;
-    const {assignments}=this.coverage(orders);
-    return this.pieces.filter(p=>p.at===this.time).map(p=>
+    const {assignments,ids}=this.coverage(orders,true);
+    return this.pieces.filter(p=>ids.has(p.id)).map(p=>
       this.resolve(p,assignments.get(p.id),orders));
   }
   resolve(first,defense,orders) {
@@ -225,6 +265,7 @@ function createLiveSandbox(request) {
     drag={kind,piece,id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     ghost.replaceChildren($("#sl-"+kind+" svg").cloneNode(true),document.createTextNode(liveKinds[kind].name));
     ghost.classList.toggle("defense",!liveKinds[kind].lane);
+    update();
   }
   function cancelDrag() {
     drag=null; hover=-1; ghost.hidden=true;
@@ -261,7 +302,13 @@ function createLiveSandbox(request) {
   canvas.addEventListener("pointerdown",e=>{
     if(!sim || !e.isPrimary || e.button!==0) return;
     const box=canvas.getBoundingClientRect();
-    const piece=markers.slice().reverse().find(m=>Math.hypot(m.x-e.clientX+box.left,m.y-e.clientY+box.top)<19)?.piece;
+    let piece, nearest=19;
+    for(const marker of markers) {
+      const distance=Math.hypot(marker.x-e.clientX+box.left,marker.y-e.clientY+box.top);
+      if(distance>nearest) continue;
+      nearest=distance;
+      piece=marker.piece;
+    }
     if(tool) {
       e.stopImmediatePropagation();
       e.preventDefault();
@@ -290,7 +337,7 @@ function createLiveSandbox(request) {
   }
   bearing.onchange=()=>{
     if(selected>=0) {
-      sim.directions[selected]=bearing.value;
+      sim.setDirection(selected,bearing.value);
       replan();
       notify(config.names[selected]+" · from "+bearing.value+" · "+sim.airCost(selected)+" pts per miss");
     }
@@ -312,6 +359,7 @@ function createLiveSandbox(request) {
   function present(active) {
     board.classList.toggle("sl-presenting",active);
     $("#sl-present").textContent=active?"Exit view":"Present";
+    $("#sl-present").setAttribute("aria-pressed",String(active));
   }
   $("#sl-present").onclick=()=>present(!board.classList.contains("sl-presenting"));
   document.addEventListener("keydown",e=>{
@@ -339,7 +387,7 @@ function createLiveSandbox(request) {
     const {wave,ready}=sim.observation();
     const incoming=total(wave.air)+total(wave.ground);
     const waiting=sim.auto && !plan && sim.pieces.some(p=>p.at!==null && p.at<=sim.time);
-    const state=error && sim.auto?"Retry":paused?"Paused":waiting?"PPO thinking":incoming?"Live":sim.cooldowns.length?"Recovering":"Ready";
+    const state=error && sim.auto?"Retry":paused?"Paused":drag?.piece?"Moving unit":waiting?"PPO thinking":incoming?"Live":sim.cooldowns.length?"Recovering":"Ready";
     $("#sl-state").textContent=state;
     $("#sl-clock").textContent=timeText(sim.time);
     $("#sl-count").textContent=incoming;
@@ -390,7 +438,7 @@ function createLiveSandbox(request) {
       tool==="erase"?"Tap a unit to remove it · Esc to finish":
       tool?"Tap a sector to place "+liveKinds[tool].name.toLowerCase():
       performance.now()<noticeUntil?notice:
-      incoming?"Blue badge = assigned defense · ! = uncovered · Drag to move":
+      incoming?"Drag a unit or its arrival marker to move it":
       "Drop a plane, missile or ground unit on a sector";
     render();
   }
@@ -471,19 +519,38 @@ function createLiveSandbox(request) {
       const busy=sim.cooldowns.find(k=>k.id===p.id);
       const ink=busy?"#9fb4c5":spec.lane?(spec.lane==="air"?"#ff9368":"#ffd366"):"#68e7ff";
       const u=p.at===null?(busy?(busy.until-sim.time)/6:1):Math.max(0,(p.at-sim.time)/spec.delay);
-      const angle=spec.lane==="air"?compass.indexOf(sim.directions[p.sector])*Math.PI/4+Math.PI:0;
+      const moving=spec.lane && !reduced.matches;
+      const bearingAngle=spec.lane==="air"?compass.indexOf(sim.directions[p.sector])*Math.PI/4+Math.PI:0;
+      c.save();
+      if(drag?.piece===p) c.globalAlpha=.46;
       if(x!==px || y!==py) line(x,y,px,py,ink+"77",1);
-      if(spec.lane==="air" && !reduced.matches) {
-        const tx=x-Math.sin(angle)*u*62,ty=y+Math.cos(angle)*u*62;
-        line(x,y,tx,ty,ink+"99",2);
-        glyph(p.kind,tx,ty,angle,ink,.92);
-        markers.push({x:tx,y:ty,piece:p});
-      }
       ring(x,y,16,"#7991a5",1,1,"#06182cf5");
       ring(x,y,16,ink,3,u);
-      if(spec.lane==="air" && !reduced.matches) {
-        c.font="700 13px Inter";c.fillStyle=ink;c.fillText(Math.max(0,Math.ceil(p.at-sim.time)),x,y+5);
-      } else glyph(p.kind,x,y,angle,ink,.91);
+      if(!moving) glyph(p.kind,x,y,bearingAngle,ink,.91);
+      if(spec.lane) {
+        const seconds=Math.max(0,Math.ceil(p.at-sim.time));
+        const labelY=moving?y+5:y+31;
+        c.font="750 13px Inter";
+        c.strokeStyle="#06182c";c.lineWidth=3;c.strokeText(seconds,x,labelY);
+        c.fillStyle=ink;c.fillText(seconds,x,labelY);
+      }
+      if(moving) {
+        const position=travellingPosition(p,sim.time);
+        const [tx,ty]=project(position);
+        const travelX=tx+x-px,travelY=ty+y-py;
+        let angle=bearingAngle;
+        if(spec.lane==="air" && sim.time<p.at) {
+          const next=travellingPosition(p,sim.time+.05);
+          angle=Math.atan2(next[0]-position[0],position[1]-next[1]);
+        }
+        line(x,y,travelX,travelY,ink+"99",2);
+        glyph(p.kind,travelX,travelY,angle,ink,1.05);
+        markers.push({x:travelX,y:travelY,piece:p});
+      }
+      if(busy) {
+        c.font="700 12px Inter";c.fillStyle="#dce9f5";
+        c.fillText(Math.ceil(busy.until-sim.time)+"s",x,y+31);
+      }
       if(spec.lane && coverage?.ids.has(p.id)) {
         const defense=coverage.assignments.get(p.id);
         const dx=x+15,dy=y-14;
@@ -494,6 +561,7 @@ function createLiveSandbox(request) {
         }
       }
       markers.push({x,y,piece:p});
+      c.restore();
     }
     for(const fx of effects) {
       const {event:e,point,from}=fx;
@@ -543,7 +611,8 @@ function createLiveSandbox(request) {
     if(!active) return;
     const dt=previous===null?0:Math.min(.12,(now-previous)/1000)*Number($("#sl-speed").value);
     previous=now;
-    if(!paused && !document.hidden && !(sim.auto && error) && (sim.pieces.some(p=>p.at!==null) || sim.cooldowns.length || effects.length)) {
+    if(!paused && !drag?.piece && !document.hidden && !(sim.auto && error) &&
+        (sim.pieces.some(p=>p.at!==null) || sim.cooldowns.length || effects.length)) {
       // A preview can precede a contact by several seconds. Refresh with the
       // exact remaining timers before consuming resources at that contact.
       const nextArrival=Math.min(...sim.pieces.filter(p=>p.at!==null).map(p=>p.at));
@@ -565,8 +634,10 @@ function createLiveSandbox(request) {
     active=false;
     cancelAnimationFrame(frame);
     cancelDrag();
+    present(false);
     previous=null;
   }
+  document.addEventListener("visibilitychange",()=>{previous=null;});
   async function open() {
     if(active && sim) return;
     active=true;

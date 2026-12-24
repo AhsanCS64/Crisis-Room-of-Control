@@ -6,7 +6,7 @@ CRC is a Streamlit simulation of city dispatch and national disaster response in
 
 ### Live sandbox
 
-Open **Defense** to start with an empty map. Drag a plane, missile or ground unit onto a district or a sector card. The countdown begins on release. Pause to set up a larger test, move a unit between sectors, change the selected sector’s approach direction or erase a piece. Touch users can also select a piece and tap a sector.
+Open **Defense** to start with an empty map. Drag a plane, missile or ground unit onto a district or sector card to start its approach. Grab the moving icon or its arrival marker to redirect it. The clock holds while you drag a placed unit, and the unit keeps its remaining countdown after you release it. Pause to set up a larger test, change the selected sector’s approach direction or erase a piece. You can also select a piece and tap a sector.
 
 The PPO actor receives the current counts, shared resource availability, bearings and fictional exposure. The client checks coverage again at each arrival. Blue badges show matching defenses and an exclamation mark identifies an uncovered unit. In Live PPO mode, **Points exposed** counts the next arrival group. In Manual mode, the main coverage summary counts all incoming units. The score and event log record actual arrivals. Export saves the event log as JSON.
 

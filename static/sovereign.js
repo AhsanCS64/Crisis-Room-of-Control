@@ -28,6 +28,7 @@ const openSovereign = (() => {
   let manual = null, review = null;
   const next = $("#sd-next");
   const replay = $("#sd-replay");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   replay.onclick = () => map?.replayEffects();
   const stages = nodes("#sd-stages span");
   const present = $("#sd-present");
@@ -74,7 +75,7 @@ const openSovereign = (() => {
     $("#sd-edit").title = review && !finished ? "Select Next round to edit the next wave." : "";
     replay.hidden = running || busy || Boolean(draft) || (!review && progress<waveTiming.coverage) ||
       !(editedWave ? total(editedWave.air)+total(editedWave.ground) : (review || scenario)?.sectors.some(s=>s.air+s.ground)) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      reducedMotion.matches;
     next.disabled = !scenario || busy || running || finished;
     next.textContent = review && !finished ? "Next round" : "Next phase";
     next.hidden = finished || Boolean(draft);
@@ -182,7 +183,7 @@ const openSovereign = (() => {
     const snapshot = review || sovereignPlayback(scenario,draft || manual || proposal,draft?0:progress,draft?.wave || editedWave);
     if (!review) snapshot.operator = Boolean(manual);
     snapshot.editing = draft ? Number(region.value) : -1;
-    snapshot.moving = running && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    snapshot.showAllocationMotion = !reducedMotion.matches && !draft && snapshot.progress>waveTiming.response;
     $("#sd-elapsed").style.width = snapshot.progress*100+"%";
     if (refresh || lastStage !== snapshot.stage) {
       lastStage = snapshot.stage;
@@ -402,7 +403,10 @@ const openSovereign = (() => {
   }
   function tick(time) {
     if (!running) return;
-    if (previousTime!=null) progress = Math.min(1,progress+(time-previousTime)*Number(speed.value)/roundDuration);
+    if (previousTime!=null) {
+      const elapsed = Math.min(120,time-previousTime);
+      progress = Math.min(1,progress+elapsed*Number(speed.value)/roundDuration);
+    }
     previousTime = time;
     paint();
     if (progress>=1) void resolveRound();

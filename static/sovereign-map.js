@@ -91,6 +91,7 @@ function createSovereignMap(surface, geography, selectSector) {
     if (stroke) { context.strokeStyle = stroke; context.stroke(); }
   }
   const jet = new Path2D("M-16 0 Q-13 -3 -4 -3 L4 -13 L7 -13 L4 -3 L11 -2 L14 -6 L16 -6 L14 0 L16 6 L14 6 L11 2 L4 3 L7 13 L4 13 L-4 3 Q-13 3 -16 0Z");
+  const groundUnit = new Path2D("M-10 3H10V8H-10ZM-8 2L-6-4H2V-7H6V-4H8L10 2Z");
   const shield = new Path2D("M0 -13 L12 -8 L11 1 Q10 9 0 14 Q-10 9 -11 1 L-12 -8Z");
   const clamp = v=>Math.max(0,Math.min(1,v));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -207,15 +208,14 @@ function createSovereignMap(surface, geography, selectSector) {
       if(u<0 || u>=1) continue;
       const stopped = i<s.ground-s.groundLeft;
       context.save();
-      context.translate(side*(radius+17),16);
+      context.translate(side*(radius+17),16+(i%2?8:-8)*(s.ground>1));
       const dx = (1-clamp(u/.53))*side*42;
       context.globalAlpha = clamp(u*9)*clamp((1-u)*4);
       if (u<.53) {
         context.save();
         context.translate(dx,0);
-        context.rotate(Math.PI/4);
         context.fillStyle = "#ffd47e";
-        context.fillRect(-6,-6,12,12);
+        context.fill(groundUnit);
         context.restore();
       }
       if (stopped) {
@@ -451,7 +451,7 @@ function createSovereignMap(surface, geography, selectSector) {
       context.lineTo(cx,cy);
       context.stroke();
       // Trace allocations along each sector's connector without suggesting flight paths.
-      if (playback.moving && playback.responding && !playback.covered) {
+      if (playback.showAllocationMotion && playback.responding && !playback.covered) {
         const units = sector.interceptors+sector.fighters+sector.support;
         const elapsed = (playback.progress-waveTiming.response)/(waveTiming.coverage-waveTiming.response);
         const length = Math.hypot(cx-edge,cy-labelY);
