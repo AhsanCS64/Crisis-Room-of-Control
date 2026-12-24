@@ -53,6 +53,7 @@ input[type=range]{accent-color:var(--accent);padding:0}
 .topbar{height:var(--nav);background:var(--panel);justify-content:space-between;border-bottom:1px solid var(--line);padding:0 var(--gutter);gap:16px}
 .identity,.identity:enabled:hover{gap:9px;text-align:left;border:none;padding:0;background:none;color:var(--text)}
 .identity img{width:44px;height:44px;object-fit:contain}
+:root[data-theme=dark] .identity img{filter:brightness(1.85)}
 .identity span{font:900 21px/1.05 Orbit,sans-serif;letter-spacing:.075em}
 .identity small{display:block;font:700 8px Inter;letter-spacing:.13em;color:var(--mint);margin-top:5px}
 @media(max-width:1220px){.identity span{font-size:18px}.identity small{font-size:7px}.status{display:none}}
