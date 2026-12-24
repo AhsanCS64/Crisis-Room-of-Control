@@ -39,13 +39,29 @@ test("ground and air approach their destination and rerouting preserves visual p
   assert.equal(ground.at,12);
 });
 
-test("a last-second allocation works and a fighter cannot stop two simultaneous units",()=>{
+test("a defender dropped one second before impact cannot stop a missile",()=>{
+  for(const kind of ["interceptor","fighter"]) {
+    const b=fresh();
+    drop(b,"missile");
+    b.advance(5,emptyOrders());
+    drop(b,kind);
+    const orders=b.manualOrders();
+    assert.equal(b.coverage(orders,true).assignments.size,0);
+    const [{event}]=b.advance(10,orders);
+    assert.equal(event.time,6);
+    assert.equal(event.stopped,false);
+    assert.equal(b.stock[0],13);
+    assert.equal(b.cooldowns.length,0);
+  }
+});
+
+test("a defender that finishes setup at impact can stop one simultaneous arrival",()=>{
   const b=fresh();
   drop(b,"missile");drop(b,"missile");
-  b.advance(5.9,emptyOrders());
+  b.advance(4,emptyOrders());
   drop(b,"fighter");
   assert.equal(b.coverage(b.manualOrders()).exposed,8);
-  const batch=b.advance(.2,b.manualOrders());
+  const batch=b.advance(2,b.manualOrders());
   assert.equal(batch.length,2);
   assert.equal(batch[0].event.defense,"fighter");
   assert.equal(batch[1].event.stopped,false);
@@ -55,7 +71,39 @@ test("a last-second allocation works and a fighter cannot stop two simultaneous 
   assert.equal(b.stops+b.leaks,2);
 });
 
-test("a pending PPO decision waits at contact and spends a single interceptor",()=>{
+test("cross-sector moves restart setup and same-sector adjustments preserve it",()=>{
+  const b=fresh();
+  drop(b,"missile",2);
+  drop(b,"interceptor",0);
+  drop(b,"fighter",2);
+  b.advance(5,b.manualOrders());
+  const pending=b.pieces.find(p=>p.kind==="interceptor");
+  drop(b,"interceptor",2,pending);
+  assert.equal(pending.readyAt,7);
+  const established=b.pieces.find(p=>p.kind==="fighter");
+  drop(b,"fighter",2,established);
+  assert.equal(established.readyAt,2);
+  const [{event}]=b.advance(1,b.manualOrders());
+  assert.equal(event.defense,"fighter");
+  assert.equal(b.stock[0],13);
+});
+
+test("only the ready interceptor is consumed when two occupy a sector",()=>{
+  const b=fresh();
+  drop(b,"missile");
+  b.advance(3,emptyOrders());
+  drop(b,"interceptor",1);
+  const late=b.pieces.at(-1);
+  drop(b,"interceptor");
+  const ready=b.pieces.at(-1);
+  b.advance(2,b.manualOrders());
+  drop(b,"interceptor",0,late);
+  assert.equal(b.advance(1,b.manualOrders())[0].event.defense,"interceptor");
+  assert.ok(b.pieces.includes(late));
+  assert.ok(!b.pieces.includes(ready));
+});
+
+test("a first PPO assignment at contact is too late to spend an interceptor",()=>{
   const b=fresh();
   drop(b,"plane");
   assert.equal(b.advance(13,null),null);
@@ -63,9 +111,9 @@ test("a pending PPO decision waits at contact and spends a single interceptor",(
   assert.equal(b.history.length,0);
   const orders=emptyOrders();
   orders[0][0]=1;
-  assert.equal(b.advance(.01,orders)[0].event.defense,"interceptor");
+  assert.equal(b.advance(.01,orders)[0].event.setupLate,true);
   b.advance(30,orders);
-  assert.equal(b.stock[0],12);
+  assert.equal(b.stock[0],13);
   assert.equal(b.history.length,1);
 });
 
@@ -141,4 +189,34 @@ test("placing a defender after switching from PPO respects anonymous cooldowns",
   drop(b,"fighter",1);drop(b,"fighter",2);
   assert.match(b.place("fighter",{sector:0,point:[0,0]},"N"),/available/);
   assert.equal(b.available()[1],2);
+});
+
+test("switching back to PPO cannot bypass setup at the last second",()=>{
+  const b=fresh();
+  drop(b,"missile");
+  drop(b,"fighter");
+  b.advance(5,b.manualOrders());
+  b.setAuto(true);
+  const orders=emptyOrders();
+  orders[0][0]=1;
+  b.setPlan(orders);
+  assert.equal(b.coverage(orders,true).late.size,1);
+  const [{event}]=b.advance(1,orders);
+  assert.equal(event.setupLate,true);
+  assert.equal(b.stock[0],13);
+});
+
+test("a PPO refresh keeps prepared slots but additions need setup",()=>{
+  const b=fresh();
+  drop(b,"missile");drop(b,"missile");
+  const orders=emptyOrders();
+  orders[0][0]=1;
+  b.advance(5,orders);
+  orders[0][0]=2;
+  b.setPlan(orders);
+  assert.equal(b.coverage(orders,true).assignments.size,1);
+  const batch=b.advance(1,orders);
+  assert.equal(batch[0].event.stopped,true);
+  assert.equal(batch[1].event.setupLate,true);
+  assert.equal(b.stock[0],12);
 });

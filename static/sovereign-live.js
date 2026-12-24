@@ -11,6 +11,7 @@ const liveKinds = {
 };
 const liveResources = ["interceptor","fighter","support"];
 const emptyOrders = ()=>[[0,0,0],[0,0,0],[0,0,0]];
+const airSetupSeconds = 2;
 const arrivalTolerance = 1e-5; // Matches the live observation's arrival groups.
 
 function approachOrigin(kind, point, direction, distance=128) {
@@ -41,6 +42,24 @@ class LiveBoard {
     this.history = [];
     this.stops = this.leaks = this.loss = this.saved = 0;
     this.auto = true;
+    this.airSetup = [[], []].map(()=>[[], [], []]);
+  }
+  // Retain setup progress only for slots continuously assigned to the same
+  // sector. Extra slots added by a new plan start their own game timers.
+  setPlan(orders) {
+    for(const [row,sectors] of this.airSetup.entries()) {
+      for(const [sector,timers] of sectors.entries()) {
+        const count=orders[row][sector];
+        if(timers.length>count) timers.length=count;
+        while(timers.length<count) timers.push(this.time+airSetupSeconds);
+      }
+    }
+  }
+  setAuto(auto) {
+    if(auto===this.auto) return;
+    this.setPlan(emptyOrders());
+    if(auto) this.pieces=this.pieces.filter(p=>liveKinds[p.kind].lane);
+    this.auto=auto;
   }
   available() {
     const ready = this.stock.slice();
@@ -97,15 +116,17 @@ class LiveBoard {
       const occupied = this.cooldowns.filter(c=>c.row===row && (!existing || c.id!==existing.id) &&
         !others.some(p=>p.id===c.id)).length;
       if (count+occupied>=Math.min(4,this.stock[row])) return "No more "+liveKinds[kind].name.toLowerCase()+" units available.";
-      this.auto=false;
+      this.setAuto(false);
     }
     if (existing) {
       if(lane) this.redirect(existing,point,this.directions[sector]);
+      if(row<2 && existing.sector!==sector) existing.readyAt=this.time+airSetupSeconds;
       Object.assign(existing,{point,sector});
     } else {
       const at=delay?this.time+delay:null;
       const from=lane?approachOrigin(kind,point,this.directions[sector]):point;
-      this.pieces.push({kind,sector,point,id:++this.serial,at,from,departed:this.time});
+      const readyAt=row<2?this.time+airSetupSeconds:this.time;
+      this.pieces.push({kind,sector,point,id:++this.serial,at,from,departed:this.time,readyAt});
     }
     return "";
   }
@@ -116,26 +137,54 @@ class LiveBoard {
   incoming() {
     return this.pieces.filter(p=>p.at!==null).sort((a,b)=>a.at-b.at || a.id-b.id);
   }
-  coverage(orders, nextOnly=false) {
+  coverage(orders, nextOnly=false, manual=!this.auto) {
     const slots=orders.map(row=>row.slice());
-    const assignments=new Map(),used=emptyOrders();
+    const assignments=new Map(), defenders=new Map(), used=emptyOrders();
+    const readyDefenders=manual ? this.pieces.filter(p=>liveKinds[p.kind].row!==undefined &&
+      !this.cooldowns.some(c=>c.id===p.id)) : [];
+    const reserved=new Set(),late=new Set();
     let exposed=0;
     const incoming=this.incoming();
     const considered = nextOnly ? incoming.filter(p=>p.at-incoming[0].at<arrivalTolerance) : incoming;
+    // A group resolves at its first contact time, including arrivals within the
+    // tolerance. Use that same deadline for preview and scoring.
+    let deadline=-Infinity;
     for(const p of considered) {
+      if(p.at-deadline>=arrivalTolerance) deadline=p.at;
       const air=liveKinds[p.kind].lane==="air";
-      const row=(air?[1,0]:[2]).find(r=>slots[r][p.sector]>0);
+      let defender;
+      const row=(air?[1,0]:[2]).find(r=>{
+        if(!slots[r][p.sector]) return false;
+        if(!manual) {
+          if(!air) return true;
+          const timer=this.airSetup[r][p.sector][used[r][p.sector]];
+          const readyAt=this.auto && timer!==undefined ? timer : this.time+airSetupSeconds;
+          if(readyAt<=deadline+1e-9) return true;
+          late.add(p.id);
+          return false;
+        }
+        defender=readyDefenders.find(d=>d.sector===p.sector && d.kind===liveResources[r] &&
+          !reserved.has(d.id) && d.readyAt<=deadline+1e-9);
+        if(!defender) late.add(p.id);
+        return Boolean(defender);
+      });
       if(row===undefined) exposed+=air?this.airCost(p.sector):2;
       else {
+        late.delete(p.id);
         slots[row][p.sector]--;
         assignments.set(p.id,liveResources[row]);
+        if(defender) {
+          reserved.add(defender.id);
+          defenders.set(p.id,defender);
+        }
         used[row][p.sector]++;
       }
     }
-    return {assignments,exposed,used,ids:new Set(considered.map(p=>p.id))};
+    return {assignments,defenders,late,exposed,used,ids:new Set(considered.map(p=>p.id))};
   }
   // A single allocation covers all arrivals at the same instant. Only then replan.
   advance(seconds,orders) {
+    if(this.auto && orders) this.setPlan(orders);
     const first = this.incoming()[0];
     const readyAt = Math.min(...this.cooldowns.map(c=>c.until));
     this.time = Math.min(this.time+seconds,readyAt,first?.at??Infinity);
@@ -144,20 +193,18 @@ class LiveBoard {
       return [];
     }
     if (!first || first.at>this.time || !orders) return null;
-    const {assignments,ids}=this.coverage(orders,true);
+    const {assignments,defenders,late,ids}=this.coverage(orders,true);
     return this.pieces.filter(p=>ids.has(p.id)).map(p=>
-      this.resolve(p,assignments.get(p.id),orders));
+      this.resolve(p,assignments.get(p.id),orders,defenders.get(p.id),late.has(p.id)));
   }
-  resolve(first,defense,orders) {
+  resolve(first,defense,orders,defender,late) {
     const {sector:i,kind} = first;
     const air = liveKinds[kind].lane==="air";
     const cost = air?this.airCost(i):2;
     const row = liveResources.indexOf(defense);
     const stopped = row>=0;
-    let defender;
     if (stopped) {
-      if (!this.auto) defender=this.pieces.find(p=>p.sector===i && p.kind===liveResources[row] &&
-        !this.cooldowns.some(c=>c.id===p.id));
+      if(this.auto && air) this.airSetup[row][i].shift();
       if (row===0) this.stock[0]--;
       else this.cooldowns.push({id:defender?.id,row,until:this.time+6});
       this.stops++;
@@ -169,7 +216,7 @@ class LiveBoard {
     this.pieces=this.pieces.filter(p=>p!==first && !(row===0 && p===defender));
     const event={time:this.time,id:first.id,kind,sector:i,direction:air?this.directions[i]:null,
       mode:this.auto?"PPO":"Manual",defense:liveResources[row]??null,stopped,
-      cost,disruption:stopped?0:cost,orders:orders.map(r=>r.slice()),ready:this.available()};
+      setupLate:late,cost,disruption:stopped?0:cost,orders:orders.map(r=>r.slice()),ready:this.available()};
     this.history.push(event);
     return {event,point:first.point,from:defender?.point,offset:first.offset,sourceOffset:defender?.offset};
   }
@@ -198,7 +245,10 @@ function createLiveSandbox(request) {
     plan=null;
     error="";
     const {wave}=sim.observation();
-    if(!total(wave.air) && !total(wave.ground)) plan=emptyOrders();
+    if(!total(wave.air) && !total(wave.ground)) {
+      plan=emptyOrders();
+      sim.setPlan(plan);
+    }
     else void infer();
     update();
   }
@@ -210,6 +260,7 @@ function createLiveSandbox(request) {
       const result=await request("live",sim.observation());
       if(current===revision) {
         plan=result.orders;
+        if(sim.auto) sim.setPlan(plan);
         timed=Boolean(result.timed);
       }
     } catch(e) {
@@ -221,9 +272,8 @@ function createLiveSandbox(request) {
     }
   }
   function policy(auto) {
-    if(auto && !sim.auto) sim.pieces=sim.pieces.filter(p=>liveKinds[p.kind].lane);
+    sim.setAuto(auto);
     tool=null;
-    sim.auto=auto;
     replan();
   }
   function chooseSector(i) {
@@ -238,13 +288,15 @@ function createLiveSandbox(request) {
   function place(kind,hit,existing) {
     if(!hit) return notify("Drop on a colored district or a sector card.");
     const wasAuto=sim.auto;
+    const needsSetup=liveKinds[kind].row<2 && existing?.sector!==hit.sector;
     const message=sim.place(kind,hit,bearing.value,existing);
     if(message) return notify(message);
     selected=hit.sector;
     bearing.value=sim.directions[selected];
     tool=null;
     replan();
-    notify(wasAuto && !sim.auto ? "Manual defense active · Drag more defenders or select PPO" :
+    notify(needsSetup ? liveKinds[kind].name+" ready in "+airSetupSeconds+"s" :
+      wasAuto && !sim.auto ? "Manual defense active · Drag more defenders or select PPO" :
       liveKinds[kind].name+" · "+config.names[selected]+" · "+(sim.auto?"PPO":"Manual defense"));
   }
   function erase(piece) {
@@ -386,7 +438,7 @@ function createLiveSandbox(request) {
     if(!sim || !active) return;
     const {wave,ready}=sim.observation();
     const incoming=total(wave.air)+total(wave.ground);
-    const waiting=sim.auto && !plan && sim.pieces.some(p=>p.at!==null && p.at<=sim.time);
+    const waiting=sim.auto && !plan;
     const state=error && sim.auto?"Retry":paused?"Paused":drag?.piece?"Moving unit":waiting?"PPO thinking":incoming?"Live":sim.cooldowns.length?"Recovering":"Ready";
     $("#sl-state").textContent=state;
     $("#sl-clock").textContent=timeText(sim.time);
@@ -417,12 +469,12 @@ function createLiveSandbox(request) {
     const summary=$("#sl-plan");
     const refresh=sim.cooldowns.length ? " · Return in "+Math.ceil(Math.min(...sim.cooldowns.map(c=>c.until))-sim.time)+"s":"";
     coverage=orders?sim.coverage(orders, sim.auto && timed):null;
-    let text=sim.auto?"PPO reassigns defenders after each change.":"Drag defenders onto sectors to cover them.";
+    let text=sim.auto?"PPO air units need 2s to set up.":"Fighters and interceptors need "+airSetupSeconds+"s to set up.";
     if(incoming && coverage) {
       text=(sim.auto?(timed?"Live PPO":"PPO"):"Manual")+" covers "+coverage.assignments.size+"/"+coverage.ids.size+
-        (sim.auto && timed?" in the next arrival group":" now")+" · "+coverage.exposed+" points exposed";
+        (sim.auto && timed?" in the next arrival group":" before impact")+" · "+coverage.exposed+" points exposed";
       if(!sim.auto && plan) {
-        const ppoExposure=sim.coverage(plan,timed).exposed;
+        const ppoExposure=sim.coverage(plan,timed,false).exposed;
         if(timed) {
           const manualExposure=sim.coverage(orders,true).exposed;
           text+=" · Next group exposes "+manualExposure+" pts with Manual, "+ppoExposure+" pts with Live PPO";
@@ -431,6 +483,7 @@ function createLiveSandbox(request) {
         }
       }
     }
+    if(coverage?.late.size) text+=" · "+coverage.late.size+" too late for setup";
     summary.textContent=(sim.auto && error) || (!orders?"Updating PPO…":text+refresh);
     if(!sim.history.length) $("#sl-events p").textContent=incoming?
       "Awaiting arrivals. Move a unit to change the response.":"No attacks yet. Drop a unit to start.";
@@ -449,7 +502,7 @@ function createLiveSandbox(request) {
     const line=el("div",event.stopped?"blocked":"missed");
     line.append(el("strong","",timeText(event.time)+" · "+config.names[event.sector]+" · "+event.mode),
       el("span","",event.stopped?liveKinds[event.defense].name+" stopped "+name.toLowerCase()+" · saved "+event.cost:
-      name+" through · +"+event.disruption+" disruption"));
+      name+" through"+(event.setupLate?" · defense still setting up":"")+" · +"+event.disruption+" disruption"));
     list.prepend(line);
     if(list.children.length>40) list.lastChild.remove();
   }
@@ -517,7 +570,8 @@ function createLiveSandbox(request) {
       const spec=liveKinds[p.kind], [x,y]=pos(p);
       const [px,py]=project(p.point);
       const busy=sim.cooldowns.find(k=>k.id===p.id);
-      const ink=busy?"#9fb4c5":spec.lane?(spec.lane==="air"?"#ff9368":"#ffd366"):"#68e7ff";
+      const setup=p.at===null?Math.max(0,p.readyAt-sim.time):0;
+      const ink=busy?"#9fb4c5":setup?"#ffd366":spec.lane?(spec.lane==="air"?"#ff9368":"#ffd366"):"#68e7ff";
       const u=p.at===null?(busy?(busy.until-sim.time)/6:1):Math.max(0,(p.at-sim.time)/spec.delay);
       const moving=spec.lane && !reduced.matches;
       const bearingAngle=spec.lane==="air"?compass.indexOf(sim.directions[p.sector])*Math.PI/4+Math.PI:0;
@@ -525,7 +579,7 @@ function createLiveSandbox(request) {
       if(drag?.piece===p) c.globalAlpha=.46;
       if(x!==px || y!==py) line(x,y,px,py,ink+"77",1);
       ring(x,y,16,"#7991a5",1,1,"#06182cf5");
-      ring(x,y,16,ink,3,u);
+      ring(x,y,16,ink,3,setup && !busy?1-setup/airSetupSeconds:u);
       if(!moving) glyph(p.kind,x,y,bearingAngle,ink,.91);
       if(spec.lane) {
         const seconds=Math.max(0,Math.ceil(p.at-sim.time));
@@ -547,9 +601,10 @@ function createLiveSandbox(request) {
         glyph(p.kind,travelX,travelY,angle,ink,1.05);
         markers.push({x:travelX,y:travelY,piece:p});
       }
-      if(busy) {
+      if(busy || setup) {
+        const remaining=Math.max(setup,busy?busy.until-sim.time:0);
         c.font="700 12px Inter";c.fillStyle="#dce9f5";
-        c.fillText(Math.ceil(busy.until-sim.time)+"s",x,y+31);
+        c.fillText(Math.ceil(remaining)+"s",x,y+31);
       }
       if(spec.lane && coverage?.ids.has(p.id)) {
         const defense=coverage.assignments.get(p.id);
@@ -611,8 +666,8 @@ function createLiveSandbox(request) {
     if(!active) return;
     const dt=previous===null?0:Math.min(.12,(now-previous)/1000)*Number($("#sl-speed").value);
     previous=now;
-    if(!paused && !drag?.piece && !document.hidden && !(sim.auto && error) &&
-        (sim.pieces.some(p=>p.at!==null) || sim.cooldowns.length || effects.length)) {
+    if(!paused && !drag?.piece && !document.hidden && !(sim.auto && (error || !plan)) &&
+        (sim.pieces.some(p=>p.at!==null || p.readyAt>sim.time) || sim.cooldowns.length || effects.length)) {
       // A preview can precede a contact by several seconds. Refresh with the
       // exact remaining timers before consuming resources at that contact.
       const nextArrival=Math.min(...sim.pieces.filter(p=>p.at!==null).map(p=>p.at));
