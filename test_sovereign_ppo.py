@@ -1,5 +1,8 @@
 """Regression tests for Sovereign Defense policy inference and evaluation."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from runtime import execute
 
@@ -25,6 +28,50 @@ class SovereignPPOTests(TestCase):
                 live(wave=wave, ready=invalid)
         with self.assertRaises(ValueError):
             live(wave=dict(wave, air=[6, 0, 0]), ready=[1, 2, 3])
+
+    def test_timed_request_uses_live_checkpoint_and_falls_back_when_missing(self):
+        from sovereign import LivePosition, live_features, load_live_model, ppo_orders
+
+        runs = {}
+        wave = dict(air=[1, 0, 2], ground=[0, 2, 0], directions=["N", "E", "SW"])
+        ready = [8, 1, 2]
+        arrivals = [[[0], [], [3, 5]], [[], [0, 9], []]]
+        cooldowns = [[1, 4], [2]]
+        data = dict(action="live", wave=wave, ready=ready, arrivals=arrivals, cooldowns=cooldowns)
+
+        def live(payload):
+            return execute(dict(path="/api/sovereign", data=payload), runs, [])["value"]
+
+        position = LivePosition(wave, ready)
+        features = live_features(position, arrivals, cooldowns)
+        self.assertEqual(live(data), {"orders": ppo_orders(position, load_live_model(), features), "timed": True})
+        with TemporaryDirectory() as directory:
+            with patch("sovereign.LIVE_MODEL", Path(directory) / "sovereign-ppo-live.npz"):
+                self.assertEqual(live(data), live(dict(action="live", wave=wave, ready=ready)))
+        self.assertEqual(runs, {})
+
+    def test_live_features_match_training_at_contact(self):
+        import numpy as np
+        import torch
+
+        from sovereign import LIVE_INPUTS, LivePosition, live_features
+        from train_sovereign_live import observations
+
+        wave = dict(air=[2, 0, 1], ground=[0, 1, 0], directions=["N", "NE", "NW"])
+        position = LivePosition(wave, [9, 1, 2])
+        timers = [[[0, 2], [], [5]], [[], [0], []]]
+        cooldowns = [[1, 4], [3]]
+        features = live_features(position, timers, cooldowns)
+        queue = torch.zeros(1, 2, 3, 6)
+        queue[0, 0, 0, 0] = queue[0, 0, 0, 2] = queue[0, 0, 2, 3] = queue[0, 1, 1, 0] = 1
+        recovering = torch.zeros(1, 2, 6, dtype=torch.long)
+        recovering[0, 0, [1, 4]] = 1
+        recovering[0, 1, 3] = 1
+        training, caps = observations(queue, torch.tensor([position.air_weights()]),
+                                      torch.tensor([[0, 1, 7]]), torch.tensor([9]), recovering, False)
+        self.assertEqual(len(features), LIVE_INPUTS)
+        np.testing.assert_allclose(features, training[0].numpy())
+        self.assertEqual(caps.tolist(), [[4, 1, 2]])
 
     def test_district_overlay_is_independent_of_playback(self):
         runs = {}

@@ -32,11 +32,17 @@ class LiveBoard {
   }
   observation() {
     const wave = {air:[0,0,0],ground:[0,0,0],directions:this.directions.slice()};
+    const arrivals = [[[], [], []], [[], [], []]];
+    const cooldowns = [[], []];
+    for (const entry of this.cooldowns) cooldowns[entry.row-1].push(Math.min(6, Math.max(0, entry.until-this.time)));
     for (const piece of this.pieces) {
       const {lane} = liveKinds[piece.kind];
-      if (lane) wave[lane][piece.sector]++;
+      if (lane) {
+        wave[lane][piece.sector]++;
+        arrivals[lane==="air"?0:1][piece.sector].push(Math.min(liveKinds[piece.kind].delay, Math.max(0, piece.at-this.time)));
+      }
     }
-    return {wave,ready:this.available()};
+    return {wave,ready:this.available(),arrivals,cooldowns};
   }
   manualOrders() {
     const orders = emptyOrders();
@@ -70,12 +76,13 @@ class LiveBoard {
     return 2*this.config.exposure[i][compass.indexOf(this.directions[i])];
   }
   // A coverage snapshot for the UI, never an instruction to resolve a future event.
-  coverage(orders) {
+  coverage(orders, nextOnly=false) {
     const slots=orders.map(row=>row.slice());
     const assignments=new Map(),used=emptyOrders();
     let exposed=0;
     const incoming=this.pieces.filter(p=>p.at!==null).sort((a,b)=>a.at-b.at || a.id-b.id);
-    for(const p of incoming) {
+    const considered = nextOnly ? incoming.filter(p=>Math.abs(p.at-incoming[0].at)<1e-5) : incoming;
+    for(const p of considered) {
       const air=liveKinds[p.kind].lane==="air";
       const row=(air?[1,0]:[2]).find(r=>slots[r][p.sector]>0);
       if(row===undefined) exposed+=air?this.airCost(p.sector):2;
@@ -85,7 +92,7 @@ class LiveBoard {
         used[row][p.sector]++;
       }
     }
-    return {assignments,exposed,used};
+    return {assignments,exposed,used,ids:new Set(considered.map(p=>p.id))};
   }
   // A single allocation covers all arrivals at the same instant. Only then replan.
   advance(seconds,orders) {
@@ -137,6 +144,7 @@ function createLiveSandbox(request) {
   const timeText=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,"0")).join(":");
   let sim,map,active=false,paused=false,frame,previous,config,loading;
   let revision=0,plan=null,computing=false,error="",selected=-1,hover=-1,tool,drag;
+  let timed=false, requestedContact=null;
   let effects=[],markers=[],coverage,notice="",noticeUntil=0,uiTime=-1;
   const orderOfPlay=()=>sim.auto?plan:sim.manualOrders();
   function notify(text) {
@@ -146,6 +154,7 @@ function createLiveSandbox(request) {
   }
   function replan() {
     revision++;
+    requestedContact = sim.pieces.some(p=>p.at===sim.time) ? sim.time : null;
     plan=null;
     error="";
     const {wave}=sim.observation();
@@ -159,7 +168,10 @@ function createLiveSandbox(request) {
     const current=revision;
     try {
       const result=await request("live",sim.observation());
-      if(current===revision) plan=result.orders;
+      if(current===revision) {
+        plan=result.orders;
+        timed=Boolean(result.timed);
+      }
     } catch(e) {
       if(current===revision) error=e.message;
     } finally {
@@ -356,12 +368,20 @@ function createLiveSandbox(request) {
     const orders=orderOfPlay();
     const summary=$("#sl-plan");
     const refresh=sim.cooldowns.length ? " · Return in "+Math.ceil(Math.min(...sim.cooldowns.map(c=>c.until))-sim.time)+"s":"";
-    coverage=orders?sim.coverage(orders):null;
+    coverage=orders?sim.coverage(orders, sim.auto && timed):null;
     let text=sim.auto?"PPO reassigns defenders after each change.":"Drag defenders onto sectors to cover them.";
     if(incoming && coverage) {
-      text=(sim.auto?"PPO":"Manual")+" covers "+coverage.assignments.size+"/"+incoming+" now · "+coverage.exposed+" points exposed";
-      if(!sim.auto) text+=" · PPO "+(plan?sim.coverage(plan).exposed+" pts":"…");
-
+      text=(sim.auto?(timed?"Live PPO":"PPO"):"Manual")+" covers "+coverage.assignments.size+"/"+coverage.ids.size+
+        (sim.auto && timed?" in the next arrival group":" now")+" · "+coverage.exposed+" points exposed";
+      if(!sim.auto && plan) {
+        const ppoExposure=sim.coverage(plan,timed).exposed;
+        if(timed) {
+          const manualExposure=sim.coverage(orders,true).exposed;
+          text+=" · Next group exposes "+manualExposure+" pts with Manual, "+ppoExposure+" pts with Live PPO";
+        } else {
+          text+=" · PPO "+ppoExposure+" pts";
+        }
+      }
     }
     summary.textContent=(sim.auto && error) || (!orders?"Updating PPO…":text+refresh);
     if(!sim.history.length) $("#sl-events p").textContent=incoming?
@@ -464,7 +484,7 @@ function createLiveSandbox(request) {
       if(spec.lane==="air" && !reduced.matches) {
         c.font="700 13px Inter";c.fillStyle=ink;c.fillText(Math.max(0,Math.ceil(p.at-sim.time)),x,y+5);
       } else glyph(p.kind,x,y,angle,ink,.91);
-      if(spec.lane && coverage) {
+      if(spec.lane && coverage?.ids.has(p.id)) {
         const defense=coverage.assignments.get(p.id);
         const dx=x+15,dy=y-14;
         ring(dx,dy,10,defense?"#66e4ff":"#ff875d",1.5,1,"#061929");
@@ -524,7 +544,12 @@ function createLiveSandbox(request) {
     const dt=previous===null?0:Math.min(.12,(now-previous)/1000)*Number($("#sl-speed").value);
     previous=now;
     if(!paused && !document.hidden && !(sim.auto && error) && (sim.pieces.some(p=>p.at!==null) || sim.cooldowns.length || effects.length)) {
-      const result=sim.advance(dt,orderOfPlay());
+      // A preview can precede a contact by several seconds. Refresh with the
+      // exact remaining timers before consuming resources at that contact.
+      const nextArrival=Math.min(...sim.pieces.filter(p=>p.at!==null).map(p=>p.at));
+      const needsContactPlan=sim.auto && timed && nextArrival<=sim.time+dt && requestedContact!==nextArrival;
+      const result=sim.advance(dt,needsContactPlan?null:orderOfPlay());
+      if(needsContactPlan && !result && sim.time===nextArrival) replan();
       effects=effects.filter(f=>sim.time-f.event.time<1.55);
       if(result) {
         for(const fx of result) { effects.push(fx); log(fx.event); }

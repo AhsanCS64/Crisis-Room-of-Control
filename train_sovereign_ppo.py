@@ -22,12 +22,12 @@ ACTOR_LAYERS = (
 
 
 class JointPolicy(nn.Module):
-    def __init__(self):
+    def __init__(self, inputs=PPO_INPUTS):
         super().__init__()
         patterns = torch.tensor(options(4))
         self.register_buffer("patterns", patterns)
         self.register_buffer("totals", patterns.sum(dim=1))
-        self.first = nn.Linear(PPO_INPUTS, 128)
+        self.first = nn.Linear(inputs, 128)
         self.second = nn.Linear(128, 128)
         self.fighter = nn.Linear(128, len(patterns))
         self.ground = nn.Linear(128, len(patterns))
@@ -123,10 +123,10 @@ def collect(policy, scenarios, device):
     return torch.cat(features), torch.cat(limits), torch.cat(actions), torch.cat(log_probs), advantages, returns
 
 
-def update(policy, optimizer, rollout):
+def update(policy, optimizer, rollout, batch_size=256):
     features, limits, actions, old_log_prob, advantages, returns = rollout
     for _ in range(4):
-        batches = torch.randperm(len(features), device=features.device).split(256)
+        batches = torch.randperm(len(features), device=features.device).split(batch_size)
         for batch in batches:
             _, log_prob, entropy, values = policy(features[batch], limits[batch], actions[batch])
             ratio = (log_prob - old_log_prob[batch]).exp()

@@ -2,6 +2,7 @@
 from copy import copy
 from dataclasses import dataclass, field
 from itertools import product
+from functools import lru_cache
 from pathlib import Path
 import random
 
@@ -16,6 +17,8 @@ ROUNDS = 10
 DIRECTIONS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 LEGACY_PPO_INPUTS = 11
 PPO_INPUTS = LEGACY_PPO_INPUTS + len(SECTORS) * (1 + len(DIRECTIONS))
+LIVE_INPUTS = PPO_INPUTS + 6 * 6 + 2 * 6
+LIVE_MODEL = PPO_MODEL.with_name("sovereign-ppo-live.npz")
 DIRECTIONAL_MODEL = PPO_MODEL.with_name("sovereign-ppo-directional.npz")
 PROFILES = ('escalating', 'uniform')
 IMPACTS = (1, 2, 4, 8)
@@ -276,14 +279,59 @@ def ppo_features(sim, directional=True):
     return np.asarray(base, dtype=np.float32)
 
 
-def ppo_orders(sim, model):
+@lru_cache(maxsize=1)
+def _read_live_model(revision):
+    with np.load(LIVE_MODEL, allow_pickle=False) as weights:
+        return dict(weights)
+
+
+def load_live_model():
+    return _read_live_model(LIVE_MODEL.stat().st_mtime_ns)
+
+
+def live_features(position, arrivals, cooldowns):
+    """Encode pending game pieces relative to the next arrival, in two-second bins."""
+    queue = np.zeros((2, 3, 6), dtype=np.float32)
+    recovery = np.zeros((2, 6), dtype=np.float32)
+    if not isinstance(arrivals, list) or len(arrivals) != 2 or not isinstance(cooldowns, list) or len(cooldowns) != 2:
+        raise ValueError("Expected air and ground arrival timers and fighter and support cooldowns.")
+    for lane, (rows, counts) in enumerate(zip(arrivals, position.waves[0])):
+        if not isinstance(rows, list) or len(rows) != 3:
+            raise ValueError("Expected arrival timers for all three sectors.")
+        for sector, (timers, count) in enumerate(zip(rows, counts)):
+            if (not isinstance(timers, list) or len(timers) != count or
+                    any(type(t) not in (int, float) or not 0 <= t <= 12 for t in timers)):
+                raise ValueError("Invalid live arrival timers.")
+    anchor = min((t for rows in arrivals for timers in rows for t in timers), default=0)
+    for lane, rows in enumerate(arrivals):
+        for sector, timers in enumerate(rows):
+            for timer in timers:
+                delay = timer - anchor
+                bucket = 0 if delay < 1e-5 else min(5, 1 + int(delay / 2))
+                queue[lane, sector, bucket] += 1
+    for role, (timers, cap, available) in enumerate(zip(
+            cooldowns, TIERS["standard"][1:], (position.fighters, position.ground))):
+        if (not isinstance(timers, list) or len(timers) != cap - available or
+                any(type(t) not in (int, float) or not 0 <= t <= 6 for t in timers)):
+            raise ValueError("Invalid live cooldown timers.")
+        for timer in timers:
+            # Positive timer at contact remains unavailable for that event.
+            recovery[role, min(5, int(max(0, timer - anchor) / 2))] += 1
+    features = ppo_features(position)
+    features[:6] = queue[:, :, 0].ravel() / 5
+    return np.concatenate((features, queue.ravel() / 5, recovery.ravel() / 3))
+
+
+def ppo_orders(sim, model, live=None):
     """Run the three learned action heads using the same masks as training."""
     air, ground = sim.waves[sim.turn]
     def layer(label, vector):
         return vector @ model[label+"_w"] + model[label+"_b"]
-    directional = model["first_w"].shape[0] == PPO_INPUTS
+    if live is not None:
+        air, ground = (live[:6] * 5).round().astype(int).reshape(2, 3)
+    directional = model["first_w"].shape[0] in (PPO_INPUTS, LIVE_INPUTS)
     weights = np.asarray(sim.air_weights()) / 4 if directional else np.ones(len(SECTORS))
-    features = ppo_features(sim, directional)
+    features = live if live is not None else ppo_features(sim, directional)
     shared = np.tanh(layer("second", np.tanh(layer("first", features))))
     patterns = model["patterns"]
     totals = patterns.sum(axis=1)
